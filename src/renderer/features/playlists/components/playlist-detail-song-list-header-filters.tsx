@@ -197,7 +197,7 @@ export const PlaylistDetailSongListHeaderFilters = ({
                 </Button>
                 <Divider orientation="vertical" />
                 <ListSortByDropdown
-                    defaultSortByValue={SongListSort.RELEASE_YEAR}
+                    defaultSortByValue={SongListSort.RELEASE_DATE}
                     disabled={isEditMode}
                     itemType={LibraryItem.PLAYLIST_SONG}
                     listKey={ItemListKey.PLAYLIST_SONG}

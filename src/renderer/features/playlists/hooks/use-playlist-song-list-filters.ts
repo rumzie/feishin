@@ -26,7 +26,7 @@ export const usePlaylistSongListFilters = () => {
     const setArtistIdsModeStore = useAppStore((state) => state.actions.setArtistIdsMode);
     const setGenreIdsModeStore = useAppStore((state) => state.actions.setGenreIdsMode);
     const { sortBy } = useSortByFilter<SongListSort>(
-        SongListSort.RELEASE_YEAR,
+        SongListSort.RELEASE_DATE,
         ItemListKey.PLAYLIST_SONG,
     );
 
