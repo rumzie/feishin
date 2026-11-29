@@ -21,6 +21,7 @@ export enum NDAlbumListSort {
     RANDOM = 'random',
     RATING = 'rating',
     RECENTLY_ADDED = 'recently_added',
+    RELEASE_DATE = 'release_date',
     SONG_COUNT = 'songCount',
     STARRED = 'starred_at',
     YEAR = 'max_year',

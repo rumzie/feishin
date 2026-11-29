@@ -82,7 +82,7 @@ export const AlbumListHeaderFilters = ({ toggleGenreTarget }: { toggleGenreTarge
                     </>
                 )}
                 <ListSortByDropdown
-                    defaultSortByValue={AlbumListSort.YEAR}
+                    defaultSortByValue={AlbumListSort.RELEASE_DATE}
                     itemType={LibraryItem.ALBUM}
                     listKey={pageKey as ItemListKey}
                 />

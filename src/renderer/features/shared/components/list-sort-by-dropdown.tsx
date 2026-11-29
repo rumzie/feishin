@@ -218,6 +218,11 @@ export const CLIENT_SIDE_SONG_FILTERS = [
     },
     {
         defaultOrder: SortOrder.DESC,
+        name: i18n.t('filter.releaseDate'),
+        value: SongListSort.RELEASE_DATE,
+    },
+    {
+        defaultOrder: SortOrder.DESC,
         name: i18n.t('filter.releaseYear'),
         value: SongListSort.RELEASE_YEAR,
     },
@@ -411,6 +416,11 @@ const ALBUM_LIST_FILTERS: Partial<
             defaultOrder: SortOrder.DESC,
             name: i18n.t('filter.favorited'),
             value: AlbumListSort.FAVORITED,
+        },
+        {
+            defaultOrder: SortOrder.DESC,
+            name: i18n.t('filter.releaseDate'),
+            value: AlbumListSort.RELEASE_DATE,
         },
         {
             defaultOrder: SortOrder.DESC,

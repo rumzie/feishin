@@ -306,7 +306,12 @@ export const sortSongList = (songs: Song[], sortBy: SongListSort, sortOrder: Sor
         case SongListSort.RELEASE_DATE:
             results = orderBy(
                 results,
-                ['releaseDate', (v) => v.album?.toLowerCase(), 'discNumber', 'trackNumber'],
+                [
+                    (v) => v.releaseDate ?? (v.releaseYear != null ? String(v.releaseYear) : ''),
+                    (v) => v.album?.toLowerCase(),
+                    'discNumber',
+                    'trackNumber',
+                ],
                 [order, order, order, order],
             );
             break;

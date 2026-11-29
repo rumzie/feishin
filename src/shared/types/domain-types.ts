@@ -609,8 +609,8 @@ export const albumListSortMap: AlbumListSortMap = {
         rating: NDAlbumListSort.RATING,
         recentlyAdded: NDAlbumListSort.RECENTLY_ADDED,
         recentlyPlayed: NDAlbumListSort.PLAY_DATE,
-        // Recent versions of Navidrome support release date, but fallback to year for now
-        releaseDate: NDAlbumListSort.YEAR,
+        // Navidrome stores partial dates in release_date, so year-only values sort correctly
+        releaseDate: NDAlbumListSort.RELEASE_DATE,
         songCount: NDAlbumListSort.SONG_COUNT,
         sortName: NDAlbumListSort.NAME,
         year: NDAlbumListSort.YEAR,
