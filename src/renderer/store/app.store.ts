@@ -200,7 +200,7 @@ export const useAppStore = createWithEqualityFn<AppSlice>()(
                 },
                 albumArtistDetailSort: {
                     groupingType: 'primary',
-                    sortBy: AlbumListSort.YEAR,
+                    sortBy: AlbumListSort.RELEASE_DATE,
                     sortOrder: SortOrder.DESC,
                 },
                 albumArtistIdsMode: 'and',
