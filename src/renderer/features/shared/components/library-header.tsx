@@ -53,6 +53,7 @@ interface LibraryHeaderProps {
         thumbHash?: null | string;
         type?: LibraryItem;
     };
+    labelPosition?: 'above' | 'below';
     loading?: boolean;
     onImageFileDrop?: (file: File) => Promise<void> | void;
     title: string;
@@ -68,6 +69,7 @@ export const LibraryHeader = forwardRef(
             imageOverlay,
             imageUrl,
             item,
+            labelPosition = 'above',
             onImageFileDrop,
             title,
             topRight,
@@ -231,21 +233,22 @@ export const LibraryHeader = forwardRef(
                 )}
                 {title && (
                     <div className={styles.metadataSection}>
-                        {item.children === undefined ? (
-                            <Text
-                                className={styles.itemType}
-                                component={Link}
-                                fw={600}
-                                isLink
-                                size="md"
-                                to={item.route}
-                                tt="uppercase"
-                            >
-                                {itemTypeString()}
-                            </Text>
-                        ) : item.children ? (
-                            <div className={styles.itemType}>{item.children}</div>
-                        ) : null}
+                        {labelPosition === 'above' &&
+                            (item.children === undefined ? (
+                                <Text
+                                    className={styles.itemType}
+                                    component={Link}
+                                    fw={600}
+                                    isLink
+                                    size="md"
+                                    to={item.route}
+                                    tt="uppercase"
+                                >
+                                    {itemTypeString()}
+                                </Text>
+                            ) : item.children ? (
+                                <div className={styles.itemType}>{item.children}</div>
+                            ) : null)}
 
                         <h1
                             className={styles.title}
@@ -255,6 +258,17 @@ export const LibraryHeader = forwardRef(
                         >
                             {title}
                         </h1>
+                        {labelPosition === 'below' &&
+                            (item.children === undefined ? (
+                                <Text
+                                    className={styles.itemType}
+                                    component={Link}
+                                    fw={600}
+                                    isLink
+                                    size="md"
+                                    to={item.route}
+                                    tt="uppercase"
+                                >
                         {children}
                     </div>
                 )}

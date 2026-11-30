@@ -171,6 +171,7 @@ export const PlaylistDetailSongListHeaderFilters = ({
     const isViewEditMode = breakpoints.isSm || isAlbumMode;
     const isEditMode = mode === 'edit';
 
+    const isMobile = useIsMobile();
     const [collapsed, setCollapsed] = useLocalStorage<boolean>({
         defaultValue: false,
         key: 'playlist-header-collapsed',
@@ -185,12 +186,23 @@ export const PlaylistDetailSongListHeaderFilters = ({
     }, [listData]);
 
     return (
-        <Flex justify="space-between" ref={containerRef} wrap="wrap">
-            <Group gap="sm">
+        <Flex
+            direction={isMobile ? 'column' : 'row'}
+            justify="space-between"
+            ref={containerRef}
+            wrap={isMobile ? 'nowrap' : 'wrap'}
+        >
+            <Group
+                gap={isMobile ? 'xs' : 'sm'}
+                style={isMobile ? { overflowX: 'auto', width: '100%' } : { flexShrink: 0 }}
+                wrap="nowrap"
+            >
                 <Button
                     disabled={isEditMode}
-                    leftSection={<Icon icon="arrowLeftRight" />}
+                    leftSection={isMobile ? undefined : <Icon icon="arrowLeftRight" />}
                     onClick={handleToggleDisplayMode}
+                    px={isMobile ? 'xs' : undefined}
+                    size={isMobile ? 'compact-sm' : 'sm'}
                     variant="subtle"
                 >
                     {toggleChoice}
@@ -213,7 +225,7 @@ export const PlaylistDetailSongListHeaderFilters = ({
                 <ListRefreshButton disabled={isEditMode} listKey={listKey} />
                 <MoreButton onClick={handleMore} />
             </Group>
-            <Group gap="sm" ml="auto" wrap="nowrap">
+            <Group gap={isMobile ? 'xs' : 'sm'} ml="auto" style={{ flexShrink: 0 }} wrap="nowrap">
                 {isViewEditMode &&
                     (isSmartPlaylist ? (
                         editActions
@@ -229,14 +241,16 @@ export const PlaylistDetailSongListHeaderFilters = ({
                         {mode === 'edit' ? t('common.cancel') : t('common.edit')}
                     </Button>
                 )}
-                <Tooltip label={t(`common.${collapsed ? 'expand' : 'collapse'}`, {})}>
-                    <ActionIcon
-                        icon={collapsed ? 'arrowDownS' : 'arrowUpS'}
-                        iconProps={{ size: 'xl' }}
-                        onClick={() => setCollapsed((prev) => !prev)}
-                        variant="subtle"
-                    />
-                </Tooltip>
+                {!isMobile && (
+                    <Tooltip label={t(`common.${collapsed ? 'expand' : 'collapse'}`, {})}>
+                        <ActionIcon
+                            icon={collapsed ? 'arrowDownS' : 'arrowUpS'}
+                            iconProps={{ size: 'xl' }}
+                            onClick={() => setCollapsed((prev) => !prev)}
+                            variant="subtle"
+                        />
+                    </Tooltip>
+                )}
                 <ListDisplayTypeToggleButton enableDetail={isAlbumMode} listKey={listKey} />
                 {isAlbumMode ? (
                     <ListConfigMenu

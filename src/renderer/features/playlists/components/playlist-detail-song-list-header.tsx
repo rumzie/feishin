@@ -19,13 +19,13 @@ import {
 import { LibraryHeaderBar } from '/@/renderer/features/shared/components/library-header-bar';
 import { ListSearchInput } from '/@/renderer/features/shared/components/list-search-input';
 import { getPlaylistLeafName } from '/@/renderer/features/sidebar/components/playlist-folder-tree';
+import { useIsMobile } from '/@/renderer/hooks/use-is-mobile';
 import { AppRoute } from '/@/renderer/router/routes';
 import {
     useCurrentServer,
     useSidebarPlaylistFolders,
     useSidebarPlaylistFolderSeparator,
 } from '/@/renderer/store';
-import { formatDurationString } from '/@/renderer/utils';
 import { hasFeature } from '/@/shared/api/utils';
 import { ActionIcon } from '/@/shared/components/action-icon/action-icon';
 import { FileButton } from '/@/shared/components/file-button/file-button';
@@ -111,7 +111,6 @@ export const PlaylistDetailSongListHeader = ({
         placeholderData: location.state?.item,
     });
 
-
     const foldersEnabled = useSidebarPlaylistFolders();
     const folderSeparator = useSidebarPlaylistFolderSeparator();
     const playlistDisplayName = useMemo(() => {
@@ -121,10 +120,12 @@ export const PlaylistDetailSongListHeader = ({
         return getPlaylistLeafName(name, folderSeparator);
     }, [detailQuery?.data?.name, folderSeparator, foldersEnabled]);
 
-    const [collapsed] = useLocalStorage<boolean>({
+    const isMobile = useIsMobile();
+    const [desktopCollapsed] = useLocalStorage<boolean>({
         defaultValue: false,
         key: 'playlist-header-collapsed',
     });
+    const collapsed = isMobile ? false : desktopCollapsed;
 
     const player = usePlayer();
     const uploadPlaylistImageMutation = useUploadPlaylistImage({});
@@ -160,6 +161,18 @@ export const PlaylistDetailSongListHeader = ({
         type: 'header',
     });
 
+    const albumCount = useMemo(() => {
+        const songs = listData as Song[] | undefined;
+        if (!songs?.length) return 0;
+        return new Set(songs.map((song) => song.albumId).filter(Boolean)).size;
+    }, [listData]);
+
+    const albumCountBadge = (
+        <LibraryHeaderBar.Badge isLoading={itemCount === null || itemCount === undefined}>
+            {t('entity.albumWithCount', { count: albumCount })}
+        </LibraryHeaderBar.Badge>
+    );
+
     return (
         <Stack gap={0}>
             {collapsed ? (
@@ -170,8 +183,6 @@ export const PlaylistDetailSongListHeader = ({
                             songs={listData as Song[]}
                         />
                         <LibraryHeaderBar.Title>{playlistDisplayName}</LibraryHeaderBar.Title>
-
-
                         <LibraryHeaderBar.Badge
                             isLoading={itemCount === null || itemCount === undefined}
                         >
@@ -192,6 +203,7 @@ export const PlaylistDetailSongListHeader = ({
                     imageUrl={imageUrl}
                     item={{
                         blurHash: detailQuery?.data?.blurHash,
+                        children: albumCountBadge,
                         dominantColor: detailQuery?.data?.dominantColor,
                         imageId: detailQuery?.data?.imageId,
                         imageUrl: detailQuery?.data?.imageUrl,
@@ -199,6 +211,7 @@ export const PlaylistDetailSongListHeader = ({
                         thumbHash: detailQuery?.data?.thumbHash,
                         type: LibraryItem.PLAYLIST,
                     }}
+                    labelPosition="below"
                     onImageFileDrop={canUploadPlaylistImage ? handlePlaylistImageUpload : undefined}
                     title={playlistDisplayName}
                     topRight={<ListSearchInput />}
