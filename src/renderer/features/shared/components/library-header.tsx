@@ -269,6 +269,11 @@ export const LibraryHeader = forwardRef(
                                     to={item.route}
                                     tt="uppercase"
                                 >
+                                    {itemTypeString()}
+                                </Text>
+                            ) : item.children ? (
+                                <div className={styles.itemType}>{item.children}</div>
+                            ) : null)}
                         {children}
                     </div>
                 )}
