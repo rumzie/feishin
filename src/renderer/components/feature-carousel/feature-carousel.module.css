@@ -1,7 +1,7 @@
 .carousel-container {
     position: relative;
     width: 100%;
-    margin-bottom: var(--theme-spacing-md);
+    margin-bottom: 0;
     container-type: inline-size;
     overflow: hidden;
     border-radius: var(--theme-radius-md);
@@ -14,7 +14,6 @@
     gap: var(--theme-spacing-sm);
     width: 100%;
     min-height: 280px;
-    padding: 0 var(--theme-spacing-md);
     overflow: hidden;
 }
 
