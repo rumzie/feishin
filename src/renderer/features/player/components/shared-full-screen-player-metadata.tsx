@@ -130,7 +130,6 @@ export const SharedFullscreenPlayerMetadata = ({
                                 pause={5}
                                 size="4xl"
                                 speed={50}
-                                textAlign={metadataTextAlign}
                             >
                                 {isRadioActive
                                     ? radioMetadata?.title || stationName || 'Radio'
@@ -189,13 +188,7 @@ export const SharedFullscreenPlayerMetadata = ({
                     {showAlbum &&
                         (isRadioActive ? (
                             titleDisplayType === 'scroll' ? (
-                                <TextScrolling
-                                    gap={100}
-                                    pause={5}
-                                    size="xl"
-                                    speed={50}
-                                    textAlign={metadataTextAlign}
-                                >
+                                <TextScrolling gap={100} pause={5} size="xl" speed={50}>
                                     {stationName || 'Radio'}
                                 </TextScrolling>
                             ) : (
@@ -211,7 +204,6 @@ export const SharedFullscreenPlayerMetadata = ({
                                 pause={5}
                                 size="xl"
                                 speed={50}
-                                textAlign={metadataTextAlign}
                                 to={generatePath(AppRoute.LIBRARY_ALBUMS_DETAIL, {
                                     albumId: currentSong?.albumId || '',
                                 })}
