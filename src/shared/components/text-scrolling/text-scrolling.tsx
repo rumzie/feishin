@@ -19,11 +19,19 @@ export interface TextScrollingProps extends MantineTextDivProps, TextProps {
     gap: number; // gap between finish and start of new sentence
     pause: number; // pause between repitions
     speed: number; // pixels per second
+    textAlign?: 'center' | 'left' | 'right';
 }
 
 type MantineTextDivProps = ComponentPropsWithoutRef<'div'> & MantineTextProps;
 
-export const BaseTextScrolling = ({ children, gap, pause, speed, ...rest }: TextScrollingProps) => {
+export const BaseTextScrolling = ({
+    children,
+    gap,
+    pause,
+    speed,
+    textAlign = 'center',
+    ...rest
+}: TextScrollingProps) => {
     const containerRef = useRef<HTMLDivElement | null>(null);
     const trackRef = useRef<HTMLDivElement | null>(null);
     const textRef = useRef<HTMLDivElement | null>(null);
@@ -148,7 +156,17 @@ export const BaseTextScrolling = ({ children, gap, pause, speed, ...rest }: Text
                 className={styles.track}
                 key={trackKey}
                 ref={trackRef}
-                style={{ '--scroll-gap': `${gap}px` } as CSSProperties}
+                style={
+                    {
+                        '--scroll-gap': `${gap}px`,
+                        justifyContent:
+                            textAlign === 'left'
+                                ? 'flex-start'
+                                : textAlign === 'right'
+                                  ? 'flex-end'
+                                  : 'center',
+                    } as CSSProperties
+                }
             >
                 <Text ref={textRef} {...rest}>
                     {children}
