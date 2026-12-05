@@ -531,8 +531,22 @@ export const fetchPublicIp = () => {
 
 // Single source of truth for the Subsonic `c` (client name) parameter. Navidrome keys players on
 // the client name, so every request must send the same value or it registers duplicate players.
-export const subsonicClientName = () =>
-    cachedPublicIp ? `rumTunes (${cachedPublicIp})` : 'rumTunes';
+// The session code identifies this app instance (stable until sign in/out); the public IP can
+// change between networks, so it is appended separately rather than being the only identifier.
+export const subsonicClientName = () => {
+    const parts = ['rumTunes'];
+    const { sessionCode } = useAuthStore.getState();
+
+    if (sessionCode) {
+        parts.push(`(${sessionCode})`);
+    }
+
+    if (cachedPublicIp) {
+        parts.push(`(${cachedPublicIp})`);
+    }
+
+    return parts.join(' ');
+};
 
 export const ssApiClient = (args: {
     forceRemoteUrl?: boolean;

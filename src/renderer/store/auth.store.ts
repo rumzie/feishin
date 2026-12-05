@@ -6,7 +6,10 @@ import { immer } from 'zustand/middleware/immer';
 import { shallow } from 'zustand/shallow';
 import { createWithEqualityFn } from 'zustand/traditional';
 
+import { randomString } from '/@/renderer/utils/random-string';
 import { ServerListItem, ServerListItemWithCredential } from '/@/shared/types/domain-types';
+
+const SESSION_CODE_LENGTH = 5;
 
 const localSettings = isElectron() ? window.api.localSettings : null;
 
@@ -26,6 +29,9 @@ export interface AuthState {
     currentServer: null | ServerListItemWithCredential;
     deviceId: string;
     serverList: Record<string, ServerListItemWithCredential>;
+    // Short identifier for this app/UI instance. Stays stable across restarts and IP changes,
+    // and is regenerated on sign in/out so server sessions remain distinguishable.
+    sessionCode: string;
 }
 
 export const useAuthStore = createWithEqualityFn<AuthSlice>()(
@@ -36,6 +42,7 @@ export const useAuthStore = createWithEqualityFn<AuthSlice>()(
                     addServer: (args) => {
                         set((state) => {
                             state.serverList[args.id] = args;
+                            state.sessionCode = randomString(SESSION_CODE_LENGTH).toUpperCase();
                         });
                     },
                     deleteServer: (id) => {
@@ -59,6 +66,7 @@ export const useAuthStore = createWithEqualityFn<AuthSlice>()(
                         set((state) => {
                             state.serverList = {};
                             state.currentServer = null;
+                            state.sessionCode = randomString(SESSION_CODE_LENGTH).toUpperCase();
                         });
                     },
                     setCurrentServer: (server) => {
@@ -102,6 +110,7 @@ export const useAuthStore = createWithEqualityFn<AuthSlice>()(
                 currentServer: null,
                 deviceId: nanoid(),
                 serverList: {},
+                sessionCode: randomString(SESSION_CODE_LENGTH).toUpperCase(),
             })),
             { name: 'store_authentication' },
         ),
