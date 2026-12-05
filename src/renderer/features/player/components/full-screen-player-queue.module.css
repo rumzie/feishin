@@ -98,29 +98,11 @@
     }
 }
 
-/* Keep the module beside the artwork on smaller windows when side-by-side is enabled. */
-.grid-container-side-by-side {
-    @media screen and (orientation: portrait) {
-        top: 0;
-        right: 0;
-        bottom: auto;
-        left: auto;
-        width: 50%;
-        height: 100%;
-    }
-}
-
 .grid-container-collapsed {
     transform: translateX(100%);
 
     @media screen and (orientation: portrait) {
         transform: translateY(100%);
-    }
-}
-
-.grid-container-side-by-side.grid-container-collapsed {
-    @media screen and (orientation: portrait) {
-        transform: translateX(100%);
     }
 }
 

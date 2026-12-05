@@ -52,11 +52,6 @@ const isDesktopPanelOpen = (activeTab: string, webAudio: boolean) =>
     (activeTab === 'visualizer' && webAudio) ||
     (activeTab === 'split' && webAudio);
 
-export const isLyricsOrVisualizerTab = (activeTab: string, webAudio: boolean) =>
-    activeTab === 'lyrics' ||
-    (activeTab === 'visualizer' && webAudio) ||
-    (activeTab === 'split' && webAudio);
-
 const moduleContentVariants: Variants = {
     animate: {
         opacity: 1,
@@ -166,7 +161,7 @@ const Controls = () => {
 export const FullScreenPlayerControls = Controls;
 
 export const FullScreenPlayerQueue = () => {
-    const { activeTab, mobileLyricsSideBySide, splitVisualizerHeight } = useFullScreenPlayerStore();
+    const { activeTab, splitVisualizerHeight } = useFullScreenPlayerStore();
     const { setStore } = useFullScreenPlayerStoreActions();
     const { webAudio } = usePlaybackSettings();
     const { table } = useListSettings(ItemListKey.FULL_SCREEN) || {};
@@ -179,8 +174,6 @@ export const FullScreenPlayerQueue = () => {
     });
     const isPanelOpen = isDesktopPanelOpen(activeTab, webAudio);
     const isCollapsed = !isPanelOpen;
-    const isSideBySide =
-        mobileLyricsSideBySide && isPanelOpen && isLyricsOrVisualizerTab(activeTab, webAudio);
 
     const resizeSplit = useCallback(
         (event: MouseEvent) => {
@@ -212,7 +205,6 @@ export const FullScreenPlayerQueue = () => {
         <div
             className={clsx(styles.gridContainer, 'full-screen-player-queue-container', {
                 [styles.gridContainerCollapsed]: isCollapsed,
-                [styles.gridContainerSideBySide]: isSideBySide,
             })}
         >
             <AnimatePresence initial={false} mode="wait">

@@ -46,15 +46,6 @@
     }
 }
 
-/* Keep the artwork beside the lyrics/visualizer on smaller windows when side-by-side is enabled. */
-.image-column-side-by-side {
-    @media screen and (orientation: portrait) {
-        width: 50%;
-        height: 100%;
-        transition: width 0.5s ease-out;
-    }
-}
-
 /* Only applied when growing to full size, so the bounce plays when centering, not when shrinking back */
 .image-column-full {
     width: 100%;

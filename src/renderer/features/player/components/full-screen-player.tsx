@@ -18,7 +18,6 @@ import { FullScreenPlayerImage } from '/@/renderer/features/player/components/fu
 import {
     FullScreenPlayerControls,
     FullScreenPlayerQueue,
-    isLyricsOrVisualizerTab,
 } from '/@/renderer/features/player/components/full-screen-player-queue';
 import { SharedFullscreenPlayerSettings } from '/@/renderer/features/player/components/shared-full-screen-player-settings';
 import {
@@ -29,7 +28,6 @@ import { useFastAverageColor } from '/@/renderer/hooks';
 import {
     useFullScreenPlayerStore,
     useFullScreenPlayerStoreActions,
-    usePlaybackSettings,
     usePlayerData,
     usePlayerSong,
 } from '/@/renderer/store';
@@ -312,23 +310,15 @@ const PlayerContainer = memo(
 PlayerContainer.displayName = 'PlayerContainer';
 
 export const FullScreenPlayer = () => {
-    const {
-        activeTab,
-        dynamicBackground,
-        dynamicImageBlur,
-        dynamicIsImage,
-        mobileLyricsSideBySide,
-        opacity,
-    } = useFullScreenPlayerStore();
+    const { activeTab, dynamicBackground, dynamicImageBlur, dynamicIsImage, opacity } =
+        useFullScreenPlayerStore();
     const { setStore } = useFullScreenPlayerStoreActions();
-    const { webAudio } = usePlaybackSettings();
     const hasActiveModule =
         activeTab === 'queue' ||
         activeTab === 'related' ||
         activeTab === 'lyrics' ||
         activeTab === 'visualizer' ||
         activeTab === 'split';
-    const isSideBySide = mobileLyricsSideBySide && isLyricsOrVisualizerTab(activeTab, webAudio);
 
     const isRadioActive = useIsRadioActive();
     const { isPlaying: isRadioPlaying } = useRadioPlayer();
@@ -374,7 +364,6 @@ export const FullScreenPlayer = () => {
                 <div
                     className={clsx(styles.imageColumn, {
                         [styles.imageColumnFull]: !hasActiveModule,
-                        [styles.imageColumnSideBySide]: isSideBySide,
                     })}
                 >
                     <FullScreenPlayerImage />
