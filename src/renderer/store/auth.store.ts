@@ -9,7 +9,7 @@ import { createWithEqualityFn } from 'zustand/traditional';
 import { randomString } from '/@/renderer/utils/random-string';
 import { ServerListItem, ServerListItemWithCredential } from '/@/shared/types/domain-types';
 
-const SESSION_CODE_LENGTH = 5;
+const SESSION_CODE_LENGTH = 6;
 
 const localSettings = isElectron() ? window.api.localSettings : null;
 
