@@ -114,7 +114,7 @@ const HomeRoute = () => {
                     <Stack
                         gap="2xl"
                         mb="5rem"
-                        pt={windowBarStyle === Platform.WEB ? '5rem' : '3rem'}
+                        pt={windowBarStyle === Platform.WEB ? '2.5rem' : '1.5rem'}
                         px="2rem"
                         ref={containerQuery.ref}
                     >
