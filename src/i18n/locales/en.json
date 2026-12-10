@@ -430,6 +430,7 @@
         "lyricSearch": {
             "input_artist": "$t(entity.artist, {\"count\": 1})",
             "input_name": "$t(common.name)",
+            "input_simplify": "Simplify title and artist",
             "title": "Lyric search"
         },
         "queryEditor": {

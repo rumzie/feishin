@@ -24,6 +24,7 @@ import { useLyricsSettings, usePlayerSong } from '/@/renderer/store';
 import { ActionIcon } from '/@/shared/components/action-icon/action-icon';
 import { Button } from '/@/shared/components/button/button';
 import { Center } from '/@/shared/components/center/center';
+import { Checkbox } from '/@/shared/components/checkbox/checkbox';
 import { Divider } from '/@/shared/components/divider/divider';
 import { Group } from '/@/shared/components/group/group';
 import { ScrollArea } from '/@/shared/components/scroll-area/scroll-area';
@@ -99,6 +100,10 @@ interface LyricSearchFormProps {
     onSearchOverride?: (params: LyricsOverride) => void;
 }
 
+const cleanArtist = (value: string) => value.split(/,|;| feat\.? | ft\.? /i)[0]?.trim() || '';
+
+const cleanTitle = (value: string) => value.split(' (')[0]?.trim() || value.trim();
+
 export const LyricsSearchForm = ({ artist, name, onSearchOverride }: LyricSearchFormProps) => {
     const { t } = useTranslation();
     const { delayMs } = useLyricsSettings();
@@ -110,17 +115,36 @@ export const LyricsSearchForm = ({ artist, name, onSearchOverride }: LyricSearch
         initialValues: {
             artist: artist || '',
             name: name || '',
+            simplify: false,
         },
     });
 
     const [debouncedArtist] = useDebouncedValue(form.values.artist, 500);
     const [debouncedName] = useDebouncedValue(form.values.name, 500);
+    const originalQuery = useMemo(
+        () => ({ artist: debouncedArtist, name: debouncedName }),
+        [debouncedArtist, debouncedName],
+    );
+    const simplifiedQuery = useMemo(
+        () => ({ artist: cleanArtist(debouncedArtist), name: cleanTitle(debouncedName) }),
+        [debouncedArtist, debouncedName],
+    );
+    const shouldSimplify =
+        form.values.simplify &&
+        (!!debouncedArtist || !!debouncedName) &&
+        (simplifiedQuery.artist !== originalQuery.artist || simplifiedQuery.name !== originalQuery.name);
 
     const { data, isLoading } = useQuery(
         lyricsQueries.search({
-            query: { artist: debouncedArtist, name: debouncedName },
+            query: originalQuery,
         }),
     );
+    const { data: simplifiedData, isLoading: isSimplifiedLoading } = useQuery({
+        ...lyricsQueries.search({
+            query: simplifiedQuery,
+        }),
+        enabled: shouldSimplify,
+    });
 
     const { data: previewData, isLoading: isPreviewLoading } = useQuery(
         lyricsQueries.songLyricsByRemoteId({
@@ -137,17 +161,23 @@ export const LyricsSearchForm = ({ artist, name, onSearchOverride }: LyricSearch
     );
 
     const searchResults = useMemo(() => {
-        if (!data) return [];
+        if (!data && !simplifiedData) return [];
 
-        const results: InternetProviderLyricSearchResponse[] = [];
-        Object.keys(data).forEach((key) => {
-            (data[key as keyof typeof data] || []).forEach((result) => results.push(result));
-        });
+        const merged = new Map<string, InternetProviderLyricSearchResponse>();
+        const addResults = (sourceData: typeof data) => {
+            if (!sourceData) return;
+            Object.keys(sourceData).forEach((key) => {
+                (sourceData[key as keyof typeof sourceData] || []).forEach((result) => {
+                    merged.set(`${result.source}-${result.id}`, result);
+                });
+            });
+        };
 
-        const scoredResults = orderBy(results, ['score'], ['asc']);
+        addResults(data);
+        if (shouldSimplify) addResults(simplifiedData);
 
-        return scoredResults;
-    }, [data]);
+        return orderBy(Array.from(merged.values()), ['score'], ['asc']);
+    }, [data, shouldSimplify, simplifiedData]);
 
     const handleApply = () => {
         if (selectedResult && onSearchOverride) {
@@ -215,6 +245,14 @@ export const LyricsSearchForm = ({ artist, name, onSearchOverride }: LyricSearch
                         {...form.getInputProps('artist')}
                     />
                 </Group>
+                <Checkbox
+                    label={t('form.lyricSearch.input', {
+                        context: 'simplify',
+                        defaultValue: 'Simplify title and artist',
+                    })}
+                    mt="sm"
+                    {...form.getInputProps('simplify', { type: 'checkbox' })}
+                />
             </form>
             <Divider />
             <Group align="flex-start" grow style={{ flex: 1, minHeight: 0, overflow: 'hidden' }}>
@@ -225,7 +263,7 @@ export const LyricsSearchForm = ({ artist, name, onSearchOverride }: LyricSearch
                             paddingRight: '1rem',
                         }}
                     >
-                        {isLoading ? (
+                        {isLoading || (shouldSimplify && isSimplifiedLoading) ? (
                             <Spinner container />
                         ) : (
                             <Stack gap="md">
