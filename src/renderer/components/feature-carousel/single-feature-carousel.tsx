@@ -9,7 +9,6 @@ import styles from './feature-carousel.module.css';
 import { ItemImage, useItemImageUrl } from '/@/renderer/components/item-image/item-image';
 import { usePlayer } from '/@/renderer/features/player/context/player-context';
 import { BackgroundOverlay } from '/@/renderer/features/shared/components/library-background-overlay';
-import { calculateTitleSize } from '/@/renderer/features/shared/components/library-header';
 import { PlayButtonGroup } from '/@/renderer/features/shared/components/play-button-group';
 import { useContainerQuery, useFastAverageColor } from '/@/renderer/hooks';
 import { AppRoute } from '/@/renderer/router/routes';
@@ -139,14 +138,13 @@ const CarouselItem = ({ album }: CarouselItemProps) => {
                                 fw={900}
                                 lh={1.1}
                                 order={1}
-                                style={{ fontSize: calculateTitleSize(album.name) }}
                                 ta="left"
                             >
                                 {album.name}
                             </TextTitle>
                             {album.albumArtistName && (
                                 <TextTitle
-                                    className={styles.title}
+                                    className={`${styles.title} ${styles.artist}`}
                                     fw={700}
                                     lh={1.1}
                                     order={5}
@@ -158,7 +156,7 @@ const CarouselItem = ({ album }: CarouselItemProps) => {
                             <Group gap="xs" justify="flex-start" wrap="wrap">
                                 {metadataItems.map((item, index) => (
                                     <Text
-                                        className={styles.title}
+                                        className={`${styles.title} ${styles.metadataText}`}
                                         fw={600}
                                         key={`metadata-${item}`}
                                         size="sm"

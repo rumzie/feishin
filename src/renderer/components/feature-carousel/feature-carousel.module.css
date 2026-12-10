@@ -249,6 +249,19 @@
     text-shadow: 0 0 8px rgb(0 0 0 / 50%);
 }
 
+/* Single carousel: scale text with the carousel width instead of the viewport */
+.single-carousel-container .album-title {
+    font-size: clamp(1.75rem, 3.2cqi, 4.5rem);
+}
+
+.single-carousel-container .artist {
+    font-size: clamp(1rem, 1.6cqi, 1.75rem);
+}
+
+.single-carousel-container .metadata-text {
+    font-size: clamp(0.8rem, 1.1cqi, 1.1rem);
+}
+
 .nav-arrow-left,
 .nav-arrow-right {
     position: absolute;
