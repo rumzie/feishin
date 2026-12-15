@@ -1,8 +1,10 @@
 import { useMemo } from 'react';
 
 import { AddToPlaylistAction } from '/@/renderer/features/context-menu/actions/add-to-playlist-action';
+import { DownloadAction } from '/@/renderer/features/context-menu/actions/download-action';
 import { PlayAction } from '/@/renderer/features/context-menu/actions/play-action';
 import { ContextMenuPreview } from '/@/renderer/features/context-menu/components/context-menu-preview';
+import { useIsAdmin } from '/@/renderer/store';
 import { ContextMenu } from '/@/shared/components/context-menu/context-menu';
 import { Folder, LibraryItem } from '/@/shared/types/domain-types';
 
@@ -17,6 +19,8 @@ export const FolderContextMenu = ({ items, type }: FolderContextMenuProps) => {
         return { ids };
     }, [items]);
 
+    const { isAdmin } = useIsAdmin();
+
     return (
         <ContextMenu.Content
             bottomStickyContent={<ContextMenuPreview items={items} itemType={type} />}
@@ -24,6 +28,12 @@ export const FolderContextMenu = ({ items, type }: FolderContextMenuProps) => {
             <PlayAction ids={ids} itemType={LibraryItem.FOLDER} />
             <ContextMenu.Divider />
             <AddToPlaylistAction items={ids} itemType={LibraryItem.FOLDER} />
+            {isAdmin && (
+                <>
+                    <ContextMenu.Divider />
+                    <DownloadAction ids={ids} />
+                </>
+            )}
         </ContextMenu.Content>
     );
 };

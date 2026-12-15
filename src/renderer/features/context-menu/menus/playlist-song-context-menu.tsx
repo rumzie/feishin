@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 
 import { AddToPlaylistAction } from '/@/renderer/features/context-menu/actions/add-to-playlist-action';
+import { DownloadAction } from '/@/renderer/features/context-menu/actions/download-action';
 import { EditMetadataAction } from '/@/renderer/features/context-menu/actions/edit-metadata-action';
 import { GetInfoAction } from '/@/renderer/features/context-menu/actions/get-info-action';
 import { GoToAction } from '/@/renderer/features/context-menu/actions/go-to-action';
@@ -11,6 +12,7 @@ import { SetFavoriteAction } from '/@/renderer/features/context-menu/actions/set
 import { SetRatingAction } from '/@/renderer/features/context-menu/actions/set-rating-action';
 import { ShowInFileExplorerAction } from '/@/renderer/features/context-menu/actions/show-in-file-explorer-action';
 import { ContextMenuPreview } from '/@/renderer/features/context-menu/components/context-menu-preview';
+import { useIsAdmin } from '/@/renderer/store';
 import { ContextMenu } from '/@/shared/components/context-menu/context-menu';
 import { LibraryItem, Song } from '/@/shared/types/domain-types';
 
@@ -24,6 +26,8 @@ export const PlaylistSongContextMenu = ({ items, type }: PlaylistSongContextMenu
         const ids = items.map((item) => item.id);
         return { ids };
     }, [items]);
+
+    const { isAdmin } = useIsAdmin();
 
     return (
         <ContextMenu.Content
@@ -39,6 +43,12 @@ export const PlaylistSongContextMenu = ({ items, type }: PlaylistSongContextMenu
             <SetFavoriteAction ids={ids} itemType={type} />
             <SetRatingAction ids={ids} itemType={type} />
             <ContextMenu.Divider />
+            {isAdmin && (
+                <>
+                    <DownloadAction ids={ids} />
+                    <ContextMenu.Divider />
+                </>
+            )}
             <GoToAction items={items} />
             <ShowInFileExplorerAction items={items} />
             <ContextMenu.Divider />

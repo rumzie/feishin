@@ -471,6 +471,10 @@ export const MobileFullscreenPlayer = () => {
         setFullScreenPlayerStore({ expanded: false });
     }, [setFullScreenPlayerStore]);
 
+    useEffect(() => {
+        setStore({ activeTab: 'lyrics' });
+    }, [setStore]);
+
     const handleToggleContextMenu = useCallback(
         (e: MouseEvent<HTMLButtonElement | HTMLDivElement>) => {
             e.preventDefault();
