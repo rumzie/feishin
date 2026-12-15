@@ -2064,7 +2064,7 @@ const initialState: SettingsState = {
         },
     },
     lyrics: {
-        alignment: 'left',
+        alignment: 'center',
         delayMs: 0,
         enableAutoTranslation: false,
         enableFurigana: false,
