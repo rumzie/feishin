@@ -503,7 +503,7 @@ export const fetchPublicIp = () => {
                 const res = await fetch(
                     import.meta.env.DEV
                         ? 'https://api.ipify.org?format=json'
-                        : 'https://rumtunes.com/ipify',
+                        : 'https://rumtunes.com/api/ip',
                     { signal: AbortSignal.timeout(5000) },
                 );
 
