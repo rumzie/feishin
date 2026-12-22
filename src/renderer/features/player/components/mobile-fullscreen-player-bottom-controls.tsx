@@ -3,7 +3,12 @@ import { memo, MouseEvent } from 'react';
 import styles from './mobile-fullscreen-player.module.css';
 
 import { usePlayer } from '/@/renderer/features/player/context/player-context';
-import { usePlayerRepeat, usePlayerShuffle } from '/@/renderer/store';
+import {
+    useAutoDJSettings,
+    usePlayerRepeat,
+    usePlayerShuffle,
+    useSettingsStoreActions,
+} from '/@/renderer/store';
 import { ActionIcon } from '/@/shared/components/action-icon/action-icon';
 import { Group } from '/@/shared/components/group/group';
 import { PlayerRepeat, PlayerShuffle } from '/@/shared/types/types';
@@ -26,6 +31,8 @@ export const MobileFullscreenPlayerBottomControls = memo(
     }: MobileFullscreenPlayerBottomControlsProps) => {
         const repeat = usePlayerRepeat();
         const shuffle = usePlayerShuffle();
+        const { enabled: isAutoDJEnabled } = useAutoDJSettings();
+        const { setSettings } = useSettingsStoreActions();
         const { toggleRepeat, toggleShuffle } = usePlayer();
 
         return (
@@ -69,6 +76,16 @@ export const MobileFullscreenPlayerBottomControls = memo(
                             size: 'xl',
                         }}
                         onClick={onToggleLyrics}
+                        variant="transparent"
+                    />
+                    <ActionIcon
+                        className={styles.bottomControlIcon}
+                        icon="listInfinite"
+                        iconProps={{
+                            fill: isAutoDJEnabled ? 'primary' : undefined,
+                            size: 'xl',
+                        }}
+                        onClick={() => setSettings({ autoDJ: { enabled: !isAutoDJEnabled } })}
                         variant="transparent"
                     />
                     <ActionIcon
