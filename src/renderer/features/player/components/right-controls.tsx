@@ -310,7 +310,7 @@ export const AutoDJButton = ({ className, variant = 'button' }: AutoDJButtonProp
                         className={className}
                         icon={isAutoDJLoading ? 'spinner' : 'listInfinite'}
                         iconProps={{
-                            animation: isAutoDJLoading ? 'spin' : undefined,
+                            animate: isAutoDJLoading ? 'spin' : undefined,
                             fill: settings.enabled ? 'primary' : undefined,
                             size: 'xl',
                         }}
