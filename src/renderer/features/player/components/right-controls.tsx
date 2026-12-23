@@ -9,6 +9,7 @@ import { PlayerConfig } from '/@/renderer/features/player/components/player-conf
 import { CustomPlayerbarSlider } from '/@/renderer/features/player/components/playerbar-slider';
 import { SleepTimerButton } from '/@/renderer/features/player/components/sleep-timer-button';
 import { usePlayer } from '/@/renderer/features/player/context/player-context';
+import { useIsPlayerFetching } from '/@/renderer/features/player/context/player-context';
 import { useAudioDevices } from '/@/renderer/features/settings/components/playback/audio-settings';
 import {
     ListConfigBooleanControl,
@@ -118,6 +119,8 @@ export const AutoDJButton = ({ className, variant = 'button' }: AutoDJButtonProp
     const { t } = useTranslation();
     const settings = useAutoDJSettings();
     const { setSettings } = useSettingsStoreActions();
+    const isPlayerFetching = useIsPlayerFetching();
+    const isAutoDJLoading = settings.enabled && isPlayerFetching;
 
     const strategySelectData = useMemo(
         () => [
@@ -296,13 +299,18 @@ export const AutoDJButton = ({ className, variant = 'button' }: AutoDJButtonProp
     );
 
     return (
-        <Popover position="top-end" withArrow>
+        <Popover
+            middlewares={{ flip: true, shift: true }}
+            position={variant === 'icon' ? 'top' : 'top-end'}
+            withArrow
+        >
             <Popover.Target>
                 {variant === 'icon' ? (
                     <ActionIcon
                         className={className}
-                        icon="listInfinite"
+                        icon={isAutoDJLoading ? 'spinner' : 'listInfinite'}
                         iconProps={{
+                            animation: isAutoDJLoading ? 'spin' : undefined,
                             fill: settings.enabled ? 'primary' : undefined,
                             size: 'xl',
                         }}
@@ -331,7 +339,14 @@ export const AutoDJButton = ({ className, variant = 'button' }: AutoDJButtonProp
                     </Button>
                 )}
             </Popover.Target>
-            <Popover.Dropdown maw={480} miw={320} onClick={(e) => e.stopPropagation()} p="sm">
+            <Popover.Dropdown
+                mah="calc(100dvh - 8rem)"
+                maw="min(480px, calc(100vw - 2rem))"
+                miw="min(320px, calc(100vw - 2rem))"
+                onClick={(e) => e.stopPropagation()}
+                p="sm"
+                style={{ overflowY: 'auto' }}
+            >
                 <Stack gap="sm">
                     <Paper p="md" radius="md">
                         <ListConfigTable options={enabledOptions} />
