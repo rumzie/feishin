@@ -49,6 +49,7 @@ import { Button } from '/@/shared/components/button/button';
 import { ContextMenu } from '/@/shared/components/context-menu/context-menu';
 import { Flex } from '/@/shared/components/flex/flex';
 import { Group } from '/@/shared/components/group/group';
+import { Icon } from '/@/shared/components/icon/icon';
 import { NumberInput } from '/@/shared/components/number-input/number-input';
 import { Paper } from '/@/shared/components/paper/paper';
 import { Popover } from '/@/shared/components/popover/popover';
@@ -56,6 +57,7 @@ import { Rating } from '/@/shared/components/rating/rating';
 import { SegmentedControl } from '/@/shared/components/segmented-control/segmented-control';
 import { Select } from '/@/shared/components/select/select';
 import { Slider } from '/@/shared/components/slider/slider';
+import { Spinner } from '/@/shared/components/spinner/spinner';
 import { Stack } from '/@/shared/components/stack/stack';
 import { useMediaQuery } from '/@/shared/hooks/use-media-query';
 import { useThrottledCallback } from '/@/shared/hooks/use-throttled-callback';
@@ -308,12 +310,6 @@ export const AutoDJButton = ({ className, variant = 'button' }: AutoDJButtonProp
                 {variant === 'icon' ? (
                     <ActionIcon
                         className={className}
-                        icon={isAutoDJLoading ? 'spinner' : 'listInfinite'}
-                        iconProps={{
-                            animate: isAutoDJLoading ? 'spin' : undefined,
-                            fill: settings.enabled ? 'primary' : undefined,
-                            size: 'xl',
-                        }}
                         onClick={(e) => {
                             e.stopPropagation();
                         }}
@@ -322,7 +318,17 @@ export const AutoDJButton = ({ className, variant = 'button' }: AutoDJButtonProp
                             openDelay: 0,
                         }}
                         variant="transparent"
-                    />
+                    >
+                        {isAutoDJLoading ? (
+                            <Spinner size="xl" />
+                        ) : (
+                            <Icon
+                                fill={settings.enabled ? 'primary' : undefined}
+                                icon="listInfinite"
+                                size="xl"
+                            />
+                        )}
+                    </ActionIcon>
                 ) : (
                     <Button
                         onClick={(e) => {
