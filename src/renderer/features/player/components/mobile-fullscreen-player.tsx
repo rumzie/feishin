@@ -606,7 +606,7 @@ export const MobileFullscreenPlayer = () => {
                             }
                             type={ItemListKey.FULL_SCREEN}
                         />
-                        <Stack gap={0} h="100%" w="100%">
+                        <Stack flex={1} gap={0} mih={0} w="100%">
                             <PlayQueue
                                 listKey={ItemListKey.FULL_SCREEN}
                                 ref={queueRef}

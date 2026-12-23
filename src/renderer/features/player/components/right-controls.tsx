@@ -109,7 +109,12 @@ export const RightControls = () => {
     );
 };
 
-const AutoDJButton = () => {
+interface AutoDJButtonProps {
+    className?: string;
+    variant?: 'button' | 'icon';
+}
+
+export const AutoDJButton = ({ className, variant = 'button' }: AutoDJButtonProps) => {
     const { t } = useTranslation();
     const settings = useAutoDJSettings();
     const { setSettings } = useSettingsStoreActions();
@@ -293,17 +298,38 @@ const AutoDJButton = () => {
     return (
         <Popover position="top-end" withArrow>
             <Popover.Target>
-                <Button
-                    onClick={(e) => {
-                        e.stopPropagation();
-                    }}
-                    size="compact-xs"
-                    style={{ color: settings.enabled ? 'var(--theme-colors-primary)' : undefined }}
-                    uppercase
-                    variant="transparent"
-                >
-                    {t('setting.autoDJ')}
-                </Button>
+                {variant === 'icon' ? (
+                    <ActionIcon
+                        className={className}
+                        icon="listInfinite"
+                        iconProps={{
+                            fill: settings.enabled ? 'primary' : undefined,
+                            size: 'xl',
+                        }}
+                        onClick={(e) => {
+                            e.stopPropagation();
+                        }}
+                        tooltip={{
+                            label: t('setting.autoDJ'),
+                            openDelay: 0,
+                        }}
+                        variant="transparent"
+                    />
+                ) : (
+                    <Button
+                        onClick={(e) => {
+                            e.stopPropagation();
+                        }}
+                        size="compact-xs"
+                        style={{
+                            color: settings.enabled ? 'var(--theme-colors-primary)' : undefined,
+                        }}
+                        uppercase
+                        variant="transparent"
+                    >
+                        {t('setting.autoDJ')}
+                    </Button>
+                )}
             </Popover.Target>
             <Popover.Dropdown maw={480} miw={320} onClick={(e) => e.stopPropagation()} p="sm">
                 <Stack gap="sm">
