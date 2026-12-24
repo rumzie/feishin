@@ -108,7 +108,7 @@
 }
 
 .single-carousel-container .carousel-item .content .image-section {
-    flex-shrink: 0;
+    flex: 0 0 clamp(100px, 40%, 200px);
     justify-content: flex-start;
     width: auto;
     height: auto;
@@ -146,7 +146,7 @@
 }
 
 .single-carousel-container .carousel-item .content .metadata-section {
-    flex: 0 1 auto;
+    flex: 1 1 0;
     align-items: flex-start;
     justify-content: center;
     width: auto;
@@ -154,7 +154,9 @@
     height: auto;
     min-height: auto;
     max-height: none;
+    container-type: inline-size;
     text-align: left;
+    overflow-wrap: anywhere;
 }
 
 .image-link {
@@ -181,8 +183,8 @@
 }
 
 .single-carousel-container .album-image-container {
-    width: 200px;
-    max-width: 200px;
+    width: 100%;
+    max-width: 100%;
 }
 
 .album-image-container::before {
@@ -249,17 +251,17 @@
     text-shadow: 0 0 8px rgb(0 0 0 / 50%);
 }
 
-/* Single carousel: scale text with the carousel width instead of the viewport */
+/* Single carousel: scale text with the available text column, not the viewport */
 .single-carousel-container .album-title {
-    font-size: clamp(1.75rem, 3.2cqi, 4.5rem);
+    font-size: clamp(0.875rem, 4.5cqi, 4.5rem);
 }
 
 .single-carousel-container .artist {
-    font-size: clamp(1rem, 1.6cqi, 1.75rem);
+    font-size: clamp(0.75rem, 2.5cqi, 1.75rem);
 }
 
 .single-carousel-container .metadata-text {
-    font-size: clamp(0.8rem, 1.1cqi, 1.1rem);
+    font-size: clamp(0.7rem, 1.6cqi, 1.1rem);
 }
 
 .nav-arrow-left,
@@ -425,37 +427,10 @@
     }
 }
 
-/* Small screens: keep metadata visible and let the artwork scale to fit beside it */
+/* Small screens: tighten spacing */
 @media (width < 36em) {
     .single-carousel-container .carousel-item .content {
         gap: var(--theme-spacing-sm);
         padding: var(--theme-spacing-md);
-    }
-
-    .single-carousel-container .carousel-item .content .image-section {
-        flex: 0 1 auto;
-        width: 40%;
-        min-width: 0;
-    }
-
-    .single-carousel-container .album-image-container {
-        width: 100%;
-        max-width: 100%;
-    }
-
-    .single-carousel-container .carousel-item .content .metadata-section {
-        min-width: 0;
-    }
-
-    .single-carousel-container .album-title {
-        font-size: 1.5rem !important;
-    }
-
-    .single-carousel-container
-        .carousel-item
-        .content
-        .metadata-section
-        .title:not(.album-title) {
-        font-size: 0.8rem;
     }
 }

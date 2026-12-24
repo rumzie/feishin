@@ -137,8 +137,10 @@ const CarouselItem = ({ album }: CarouselItemProps) => {
                                 className={`${styles.title} ${styles.albumTitle}`}
                                 fw={900}
                                 lh={1.1}
+                                lineClamp={2}
                                 order={1}
                                 ta="left"
+                                title={album.name}
                             >
                                 {album.name}
                             </TextTitle>
@@ -147,8 +149,10 @@ const CarouselItem = ({ album }: CarouselItemProps) => {
                                     className={`${styles.title} ${styles.artist}`}
                                     fw={700}
                                     lh={1.1}
+                                    lineClamp={1}
                                     order={5}
                                     ta="left"
+                                    title={album.albumArtistName}
                                 >
                                     {album.albumArtistName}
                                 </TextTitle>
