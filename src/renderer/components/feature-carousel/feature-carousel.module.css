@@ -108,7 +108,7 @@
 }
 
 .single-carousel-container .carousel-item .content .image-section {
-    flex: 0 0 clamp(100px, 40%, 200px);
+    flex: 0 0 clamp(75px, 40%, 200px);
     justify-content: flex-start;
     width: auto;
     height: auto;
