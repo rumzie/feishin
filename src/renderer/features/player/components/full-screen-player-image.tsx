@@ -1,6 +1,6 @@
 import clsx from 'clsx';
 import { AnimatePresence, HTMLMotionProps, motion, Variants } from 'motion/react';
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import styles from './full-screen-player-image.module.css';
@@ -11,6 +11,7 @@ import {
     useIsRadioActive,
     useRadioPlayer,
 } from '/@/renderer/features/radio/hooks/use-radio-player';
+import { openItemImageModal } from '/@/renderer/features/shared/components/library-header';
 import {
     PlayerItem,
     useFullScreenPlayerStore,
@@ -55,10 +56,12 @@ const MotionImage = motion.img;
 const ImageWithPlaceholder = ({
     className,
     explicit,
+    onClick,
     placeholderIcon = 'itemAlbum',
     ...props
 }: HTMLMotionProps<'img'> & {
     explicit?: boolean;
+    onClick?: () => void;
     placeholder?: string;
     placeholderIcon?: 'itemAlbum' | 'radio';
 }) => {
@@ -84,11 +87,25 @@ const ImageWithPlaceholder = ({
         <MotionImage
             className={clsx(styles.image, className, {
                 [styles.censored]: explicit,
+                [styles.clickable]: Boolean(onClick),
             })}
+            onClick={onClick}
+            onKeyDown={
+                onClick
+                    ? (event) => {
+                          if (event.key === 'Enter' || event.key === ' ') {
+                              event.preventDefault();
+                              onClick();
+                          }
+                      }
+                    : undefined
+            }
+            role={onClick ? 'button' : undefined}
             style={{
                 objectFit: nativeAspectRatio || useImageAspectRatio ? 'contain' : 'cover',
                 width: nativeAspectRatio || useImageAspectRatio ? 'auto' : '100%',
             }}
+            tabIndex={onClick ? 0 : undefined}
             {...props}
         />
     );
@@ -141,6 +158,24 @@ export const FullScreenPlayerImage = () => {
     const showTitle = isItemEnabled(PlayerItem.TITLE);
     const showArtist = isItemEnabled(PlayerItem.ARTIST);
     const showAlbum = isItemEnabled(PlayerItem.ALBUM);
+
+    const handleOpenImage = useCallback(() => {
+        openItemImageModal({
+            blurExplicitImages: !isRadioActive && blurExplicitImages,
+            explicitStatus: currentSong?.explicitStatus,
+            imageId: isRadioActive ? currentRadioStationArt?.imageId : currentSong?.imageId,
+            itemType: isRadioActive ? LibraryItem.RADIO_STATION : LibraryItem.SONG,
+            serverId: isRadioActive ? currentRadioStationArt?.serverId : currentSong?._serverId,
+        });
+    }, [
+        blurExplicitImages,
+        currentRadioStationArt?.imageId,
+        currentRadioStationArt?.serverId,
+        currentSong?._serverId,
+        currentSong?.explicitStatus,
+        currentSong?.imageId,
+        isRadioActive,
+    ]);
 
     // Track previous song to detect changes
     const previousSongRef = useRef<string | undefined>(currentSong?._uniqueId);
@@ -282,6 +317,7 @@ export const FullScreenPlayerImage = () => {
                             explicit={blurExplicitImages && imageState.topExplicit}
                             initial="closed"
                             key={`top-${currentSong?._uniqueId || 'none'}`}
+                            onClick={imageState.topImage ? handleOpenImage : undefined}
                             placeholder="var(--theme-colors-foreground-muted)"
                             src={imageState.topImage || ''}
                             variants={imageVariants}
@@ -298,6 +334,7 @@ export const FullScreenPlayerImage = () => {
                             explicit={blurExplicitImages && imageState.bottomExplicit}
                             initial="closed"
                             key={`bottom-${currentSong?._uniqueId || 'none'}`}
+                            onClick={imageState.bottomImage ? handleOpenImage : undefined}
                             placeholder="var(--theme-colors-foreground-muted)"
                             src={imageState.bottomImage || ''}
                             variants={imageVariants}
@@ -313,6 +350,7 @@ export const FullScreenPlayerImage = () => {
                             exit="closed"
                             initial="closed"
                             key="radio"
+                            onClick={radioImage ? handleOpenImage : undefined}
                             placeholder="var(--theme-colors-foreground-muted)"
                             placeholderIcon="radio"
                             src={radioImage || ''}

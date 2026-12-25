@@ -216,6 +216,10 @@
     object-fit: contain;
 }
 
+.album-image-clickable {
+    cursor: pointer;
+}
+
 .metadata-container {
     display: flex;
     flex-shrink: 0;

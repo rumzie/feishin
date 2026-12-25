@@ -1,6 +1,6 @@
 import clsx from 'clsx';
 import { AnimatePresence, HTMLMotionProps, motion, Variants } from 'motion/react';
-import { useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 
 import styles from './mobile-fullscreen-player.module.css';
 
@@ -9,7 +9,13 @@ import {
     useIsRadioActive,
     useRadioPlayer,
 } from '/@/renderer/features/radio/hooks/use-radio-player';
-import { useFullScreenPlayerStore, usePlayerData, usePlayerSong } from '/@/renderer/store';
+import { openItemImageModal } from '/@/renderer/features/shared/components/library-header';
+import {
+    useFullScreenPlayerStore,
+    useGeneralSettings,
+    usePlayerData,
+    usePlayerSong,
+} from '/@/renderer/store';
 import { Center } from '/@/shared/components/center/center';
 import { Icon } from '/@/shared/components/icon/icon';
 import { PlaybackSelectors } from '/@/shared/constants/playback-selectors';
@@ -43,10 +49,12 @@ const MotionImage = motion.img;
 
 const ImageWithPlaceholder = ({
     className,
+    onClick,
     placeholderIcon,
     useImageAspectRatio,
     ...props
 }: HTMLMotionProps<'img'> & {
+    onClick?: () => void;
     placeholder?: string;
     placeholderIcon?: 'itemAlbum' | 'radio';
     useImageAspectRatio?: boolean;
@@ -72,10 +80,25 @@ const ImageWithPlaceholder = ({
 
     return (
         <MotionImage
-            className={clsx(styles.albumImage, className)}
+            className={clsx(styles.albumImage, className, {
+                [styles.albumImageClickable]: Boolean(onClick),
+            })}
+            onClick={onClick}
+            onKeyDown={
+                onClick
+                    ? (event) => {
+                          if (event.key === 'Enter' || event.key === ' ') {
+                              event.preventDefault();
+                              onClick();
+                          }
+                      }
+                    : undefined
+            }
+            role={onClick ? 'button' : undefined}
             style={{
                 objectFit: useImageAspectRatio ? 'contain' : 'cover',
             }}
+            tabIndex={onClick ? 0 : undefined}
             {...props}
         />
     );
@@ -83,6 +106,7 @@ const ImageWithPlaceholder = ({
 
 export const MobileFullscreenPlayerAlbumArt = () => {
     const { useImageAspectRatio } = useFullScreenPlayerStore();
+    const { blurExplicitImages } = useGeneralSettings();
     const isRadioActive = useIsRadioActive();
     const { currentStationArt: currentRadioStationArt } = useRadioPlayer();
     const currentSong = usePlayerSong();
@@ -107,6 +131,24 @@ export const MobileFullscreenPlayerAlbumArt = () => {
         serverId: currentRadioStationArt?.serverId,
         type: 'fullScreenPlayer',
     });
+
+    const handleOpenImage = useCallback(() => {
+        openItemImageModal({
+            blurExplicitImages: !isRadioActive && blurExplicitImages,
+            explicitStatus: currentSong?.explicitStatus,
+            imageId: isRadioActive ? currentRadioStationArt?.imageId : currentSong?.imageId,
+            itemType: isRadioActive ? LibraryItem.RADIO_STATION : LibraryItem.SONG,
+            serverId: isRadioActive ? currentRadioStationArt?.serverId : currentSong?._serverId,
+        });
+    }, [
+        blurExplicitImages,
+        currentRadioStationArt?.imageId,
+        currentRadioStationArt?.serverId,
+        currentSong?._serverId,
+        currentSong?.explicitStatus,
+        currentSong?.imageId,
+        isRadioActive,
+    ]);
 
     const [imageState, setImageState] = useSetState({
         bottomImage: nextImageUrl,
@@ -158,6 +200,7 @@ export const MobileFullscreenPlayerAlbumArt = () => {
                             initial="closed"
                             key="radio"
                             loading="eager"
+                            onClick={radioImage ? handleOpenImage : undefined}
                             placeholder="var(--theme-colors-foreground-muted)"
                             placeholderIcon="radio"
                             src={radioImage || ''}
@@ -176,6 +219,7 @@ export const MobileFullscreenPlayerAlbumArt = () => {
                                     initial="closed"
                                     key={`top-${currentSong?._uniqueId || 'none'}`}
                                     loading="eager"
+                                    onClick={imageState.topImage ? handleOpenImage : undefined}
                                     placeholder="var(--theme-colors-foreground-muted)"
                                     src={imageState.topImage || ''}
                                     useImageAspectRatio={useImageAspectRatio}
@@ -193,6 +237,7 @@ export const MobileFullscreenPlayerAlbumArt = () => {
                                     initial="closed"
                                     key={`bottom-${currentSong?._uniqueId || 'none'}`}
                                     loading="eager"
+                                    onClick={imageState.bottomImage ? handleOpenImage : undefined}
                                     placeholder="var(--theme-colors-foreground-muted)"
                                     src={imageState.bottomImage || ''}
                                     useImageAspectRatio={useImageAspectRatio}

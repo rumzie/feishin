@@ -60,6 +60,63 @@ interface LibraryHeaderProps {
     topRight?: ReactNode;
 }
 
+interface OpenItemImageModalArgs {
+    blurExplicitImages?: boolean;
+    explicitStatus?: ExplicitStatus | null;
+    imageId?: null | string;
+    itemType: LibraryItem;
+    serverId?: string;
+}
+
+export const openItemImageModal = ({
+    blurExplicitImages,
+    explicitStatus,
+    imageId,
+    itemType,
+    serverId,
+}: OpenItemImageModalArgs) => {
+    if (!imageId) {
+        return;
+    }
+
+    const imageUrl = getItemImageUrl({ id: imageId, itemType, serverId });
+
+    if (!imageUrl) {
+        return;
+    }
+
+    openModal({
+        children: (
+            <Center
+                onClick={() => closeAllModals()}
+                style={{
+                    cursor: 'pointer',
+                    height: 'calc(100vh - 72px - 10px - 12px - 12px)', // 72px header, 10px outer modal border, 12px padding bottom image, 12px scrollbar bottom
+                    width: '100%',
+                }}
+            >
+                <BaseImage
+                    alt="cover"
+                    enableDebounce={false}
+                    enableViewport={false}
+                    fetchPriority="high"
+                    isExplicit={Boolean(
+                        blurExplicitImages && explicitStatus === ExplicitStatus.EXPLICIT,
+                    )}
+                    src={imageUrl}
+                    style={{
+                        maxHeight: '100%',
+                        maxWidth: '100%',
+                        objectFit: 'contain',
+                    }}
+                    unloaderIcon="emptyImage"
+                />
+            </Center>
+        ),
+        fullScreen: true,
+    });
+};
+
 export const LibraryHeader = forwardRef(
     (
         {
@@ -97,53 +154,11 @@ export const LibraryHeader = forwardRef(
         };
 
         const openImage = useCallback(() => {
-            const imageId = item.imageId;
-            const itemType = item.type as LibraryItem;
-
-            if (!imageId || !itemType) {
-                return;
-            }
-
-            const imageUrl = getItemImageUrl({
-                id: imageId,
-                itemType,
-            });
-
-            if (!imageUrl) {
-                console.error('No image URL found');
-                return;
-            }
-
-            openModal({
-                children: (
-                    <Center
-                        onClick={() => closeAllModals()}
-                        style={{
-                            cursor: 'pointer',
-                            height: 'calc(100vh - 72px - 10px - 12px - 12px)', // 72px header, 10px outer modal border, 12px padding bottom image, 12px scrollbar bottom
-                            width: '100%',
-                        }}
-                    >
-                        <BaseImage
-                            alt="cover"
-                            enableDebounce={false}
-                            enableViewport={false}
-                            fetchPriority="high"
-                            isExplicit={
-                                blurExplicitImages &&
-                                item.explicitStatus === ExplicitStatus.EXPLICIT
-                            }
-                            src={imageUrl}
-                            style={{
-                                maxHeight: '100%',
-                                maxWidth: '100%',
-                                objectFit: 'contain',
-                            }}
-                            unloaderIcon="emptyImage"
-                        />
-                    </Center>
-                ),
-                fullScreen: true,
+            openItemImageModal({
+                blurExplicitImages,
+                explicitStatus: item.explicitStatus,
+                imageId: item.imageId,
+                itemType: item.type as LibraryItem,
             });
         }, [blurExplicitImages, item.explicitStatus, item.imageId, item.type]);
 
