@@ -251,17 +251,35 @@
     text-shadow: 0 0 8px rgb(0 0 0 / 50%);
 }
 
-/* Single carousel: scale text with the available text column, not the viewport */
+/* Single carousel: scale text with the available text column and the UI font scale */
+.single-carousel-container {
+    --carousel-font-scale: calc(
+        var(--ui-zoom-scale, 1) * var(--mantine-scale, 1) * var(--theme-root-font-size, 16px) / 16px
+    );
+}
+
 .single-carousel-container .album-title {
-    font-size: clamp(0.875rem, 4.5cqi, 4.5rem);
+    font-size: clamp(
+        calc(0.875rem * var(--mantine-scale, 1)),
+        calc(4.5cqi * var(--carousel-font-scale)),
+        calc(4.5rem * var(--mantine-scale, 1))
+    );
 }
 
 .single-carousel-container .artist {
-    font-size: clamp(0.75rem, 2.5cqi, 1.75rem);
+    font-size: clamp(
+        calc(0.75rem * var(--mantine-scale, 1)),
+        calc(2.5cqi * var(--carousel-font-scale)),
+        calc(1.75rem * var(--mantine-scale, 1))
+    );
 }
 
 .single-carousel-container .metadata-text {
-    font-size: clamp(0.7rem, 1.6cqi, 1.1rem);
+    font-size: clamp(
+        calc(0.7rem * var(--mantine-scale, 1)),
+        calc(1.6cqi * var(--carousel-font-scale)),
+        calc(1.1rem * var(--mantine-scale, 1))
+    );
 }
 
 .nav-arrow-left,

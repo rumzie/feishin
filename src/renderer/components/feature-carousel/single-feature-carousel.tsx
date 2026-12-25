@@ -12,7 +12,7 @@ import { BackgroundOverlay } from '/@/renderer/features/shared/components/librar
 import { PlayButtonGroup } from '/@/renderer/features/shared/components/play-button-group';
 import { useContainerQuery, useFastAverageColor } from '/@/renderer/hooks';
 import { AppRoute } from '/@/renderer/router/routes';
-import { useCurrentServer } from '/@/renderer/store';
+import { useCurrentServer, useZoomFactor } from '/@/renderer/store';
 import { ActionIcon } from '/@/shared/components/action-icon/action-icon';
 import { Group } from '/@/shared/components/group/group';
 import { Separator } from '/@/shared/components/separator/separator';
@@ -180,6 +180,7 @@ const CarouselItem = ({ album }: CarouselItemProps) => {
 
 export const SingleFeatureCarousel = ({ data, onNearEnd }: SingleFeatureCarouselProps) => {
     const [currentIndex, setCurrentIndex] = useState(0);
+    const zoomScale = useZoomFactor() / 100;
     const directionRef = useRef<{ isNext: boolean }>({ isNext: true });
     const { ref: containerRef } = useContainerQuery({
         '2xl': 1920,
@@ -299,6 +300,7 @@ export const SingleFeatureCarousel = ({ data, onNearEnd }: SingleFeatureCarousel
             // onMouseLeave={() => setIsPaused(false)}
             onWheel={handleWheel}
             ref={containerRef}
+            style={{ '--ui-zoom-scale': zoomScale } as React.CSSProperties}
         >
             <AnimatePresence initial={false} mode="popLayout">
                 <motion.div
