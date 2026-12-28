@@ -345,7 +345,7 @@ export const PlayButtonGroupPopover = ({
             <Tooltip.Group>
                 {playButtons.map((button) => (
                     <motion.div key={button.type} variants={itemVariants}>
-                        <Tooltip label={button.label}>
+                        <Tooltip label={button.label} position="right">
                             <PlayButton
                                 fill={button.type === Play.NOW}
                                 icon={button.icon}
