@@ -255,7 +255,6 @@ const getPositionStyles = (
     switch (position) {
         case 'bottom':
             return {
-                height: '64px',
                 left: triggerRect.left + triggerRect.width / 2,
                 position: 'fixed' as const,
                 top: triggerRect.bottom + gap,
@@ -282,39 +281,12 @@ const getPositionStyles = (
             };
         case 'top':
             return {
-                height: '64px',
                 left: triggerRect.left + triggerRect.width / 2,
                 position: 'fixed' as const,
                 top: triggerRect.top - gap,
                 transform: 'translate(-50%, -100%)',
                 zIndex: 1000,
             };
-    }
-};
-
-const getArchOffset = (index: number, position: PopoverPosition): { x?: number; y?: number } => {
-    const archCurve = 16;
-    const isVertical = position === 'left' || position === 'right';
-    const isMiddle = index === 1;
-
-    if (isMiddle) {
-        return {};
-    }
-
-    if (isVertical) {
-        // For left/right positions, offset horizontally toward the parent
-        if (position === 'right') {
-            return { x: -archCurve };
-        } else {
-            return { x: archCurve };
-        }
-    } else {
-        // For top/bottom positions, offset vertically toward the parent
-        if (position === 'bottom') {
-            return { y: -archCurve };
-        } else {
-            return { y: archCurve };
-        }
     }
 };
 
@@ -327,7 +299,6 @@ export const PlayButtonGroupPopover = ({
 }: PlayButtonGroupPopoverProps) => {
     const [triggerRect, setTriggerRect] = useState<DOMRect | null>(null);
     const itemVariants = getItemVariants(position);
-    const isVertical = position === 'left' || position === 'right';
     const popoverRef = useRef<HTMLDivElement>(null);
 
     useClickOutside(
@@ -364,7 +335,7 @@ export const PlayButtonGroupPopover = ({
     const content = (
         <motion.div
             animate="visible"
-            className={`${styles.playButtonGroup} ${isVertical ? styles.playButtonGroupVertical : ''}`}
+            className={`${styles.playButtonGroup} ${styles.playButtonGroupVertical}`}
             exit="exit"
             initial="hidden"
             ref={popoverRef}
@@ -372,44 +343,20 @@ export const PlayButtonGroupPopover = ({
             variants={containerVariants}
         >
             <Tooltip.Group>
-                {playButtons.map((button, index) => {
-                    const archOffset = getArchOffset(index, position);
-                    const combinedVariants = {
-                        ...itemVariants,
-                        exit: {
-                            ...itemVariants.exit,
-                            x: (itemVariants.exit.x ?? 0) + (archOffset.x ?? 0),
-                            y: (itemVariants.exit.y ?? 0) + (archOffset.y ?? 0),
-                        },
-                        hidden: {
-                            ...itemVariants.hidden,
-                            x: (itemVariants.hidden.x ?? 0) + (archOffset.x ?? 0),
-                            y: (itemVariants.hidden.y ?? 0) + (archOffset.y ?? 0),
-                        },
-                        visible: {
-                            ...itemVariants.visible,
-                            x: (itemVariants.visible.x ?? 0) + (archOffset.x ?? 0),
-                            y: (itemVariants.visible.y ?? 0) + (archOffset.y ?? 0),
-                        },
-                    };
-
-                    return (
-                        <motion.div key={button.type} variants={combinedVariants}>
-                            <Tooltip label={button.label}>
-                                <PlayButton
-                                    fill={button.type === Play.NOW}
-                                    icon={button.icon}
-                                    isSecondary={button.secondary}
-                                    loading={loading === button.type}
-                                    onClick={() => onPlay(button.type)}
-                                    onLongPress={() =>
-                                        onPlay(LONG_PRESS_PLAY_BEHAVIOR[button.type])
-                                    }
-                                />
-                            </Tooltip>
-                        </motion.div>
-                    );
-                })}
+                {playButtons.map((button) => (
+                    <motion.div key={button.type} variants={itemVariants}>
+                        <Tooltip label={button.label}>
+                            <PlayButton
+                                fill={button.type === Play.NOW}
+                                icon={button.icon}
+                                isSecondary={button.secondary}
+                                loading={loading === button.type}
+                                onClick={() => onPlay(button.type)}
+                                onLongPress={() => onPlay(LONG_PRESS_PLAY_BEHAVIOR[button.type])}
+                            />
+                        </Tooltip>
+                    </motion.div>
+                ))}
             </Tooltip.Group>
         </motion.div>
     );
