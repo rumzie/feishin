@@ -60,6 +60,7 @@ export function WebPlayer() {
         return status;
     });
     const [isTransitioning, setIsTransitioning] = useState<boolean | string>(false);
+    const [isNearEnd, setIsNearEnd] = useState(false);
     const fadeIntervalRef = useRef<NodeJS.Timeout | null>(null);
 
     const [player1Source, setPlayer1Source] = useState<MediaElementAudioSourceNode | null>(null);
@@ -416,6 +417,7 @@ export function WebPlayer() {
             }
 
             const currentTime = internalPlayer.currentTime;
+            const duration = internalPlayer.duration;
 
             if (
                 transitionType === PlayerStyle.CROSSFADE ||
@@ -423,6 +425,12 @@ export function WebPlayer() {
             ) {
                 setTimestamp(currentTime);
             }
+
+            setIsNearEnd(
+                Number.isFinite(duration) &&
+                    duration > 0 &&
+                    duration - currentTime <= Math.min(duration * 0.1, 10),
+            );
         }, 500);
 
         return () => clearInterval(interval);
@@ -526,8 +534,21 @@ export function WebPlayer() {
         }
     }, [calculateReplayGain, player2, player2Source, webAudio]);
 
-    const player1Url = useSongUrl(player1, num === 1, transcode);
-    const player2Url = useSongUrl(player2, num === 2, transcode);
+    // In gapless mode, only start loading the inactive (next) player once the
+    // final 10% of the track or last 10 seconds begins (whichever comes first).
+    // Crossfade keeps preloading so the incoming track is ready when its fade begins.
+    const shouldLoadInactivePlayer = transitionType !== PlayerStyle.GAPLESS || isNearEnd;
+
+    const player1Url = useSongUrl(
+        num === 1 || shouldLoadInactivePlayer ? player1 : undefined,
+        num === 1,
+        transcode,
+    );
+    const player2Url = useSongUrl(
+        num === 2 || shouldLoadInactivePlayer ? player2 : undefined,
+        num === 2,
+        transcode,
+    );
 
     const applyPendingSeekIfNeeded = useCallback(
         (reactPlayer: ReactPlayer, activeSlot: 1 | 2) => {
