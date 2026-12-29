@@ -98,6 +98,20 @@
     }
 }
 
+:global(.full-screen-player-container-split) .grid-container {
+    @media screen and (orientation: portrait) {
+        position: relative;
+        top: auto;
+        right: auto;
+        bottom: auto;
+        left: auto;
+        width: 100%;
+        height: auto;
+        min-height: 0;
+        flex: 1 1 auto;
+    }
+}
+
 .grid-container-collapsed {
     transform: translateX(100%);
 
