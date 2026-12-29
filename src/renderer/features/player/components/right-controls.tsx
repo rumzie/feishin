@@ -26,7 +26,6 @@ import {
     useAppStoreActions,
     useAutoDJSettings,
     useCurrentServer,
-    useFullScreenPlayerStore,
     useHotkeySettings,
     usePlaybackSettings,
     usePlaybackType,
@@ -34,7 +33,6 @@ import {
     usePlayerMuted,
     usePlayerSong,
     usePlayerVolume,
-    useSetFullScreenPlayerStore,
     useSettingsStoreActions,
     useShowFavorites,
     useShowRatings,
@@ -43,7 +41,6 @@ import {
     useVolumeWheelStep,
     useVolumeWidth,
 } from '/@/renderer/store';
-import { useFullScreenPlayerStoreActions } from '/@/renderer/store/full-screen-player.store';
 import { ActionIcon } from '/@/shared/components/action-icon/action-icon';
 import { Button } from '/@/shared/components/button/button';
 import { ContextMenu } from '/@/shared/components/context-menu/context-menu';
@@ -102,7 +99,6 @@ export const RightControls = () => {
                 <DlnaCastButton />
                 <SleepTimerButton />
                 <PlayerConfig />
-                <LyricsButton />
                 {showFavorites && <FavoriteButton />}
                 <QueueButton />
                 {playbackType === PlayerType.DLNA ? <DlnaVolumeButton /> : <VolumeButton />}
@@ -431,38 +427,7 @@ const QueueButton = () => {
     );
 };
 
-const LyricsButton = () => {
-    const setFullScreenPlayerStore = useSetFullScreenPlayerStore();
-    const activeTab = useFullScreenPlayerStore((state) => state.activeTab);
-    const { setStore } = useFullScreenPlayerStoreActions();
-    const { expanded: isFullScreenPlayerExpanded } = useFullScreenPlayerStore();
 
-    return (
-        <ActionIcon
-            icon="microphone"
-            iconProps={{
-                color: activeTab === 'lyrics' && isFullScreenPlayerExpanded ? 'primary' : undefined,
-                size: 'lg',
-            }}
-            onClick={(e) => {
-                e.stopPropagation();
-                if (!isFullScreenPlayerExpanded) {
-                    setStore({ activeTab: 'lyrics' });
-                    setFullScreenPlayerStore({ expanded: true });
-                } else {
-                    setStore({ activeTab: activeTab === 'lyrics' ? '' : 'lyrics' });
-                }
-            }}
-            role="button"
-            size="sm"
-            tooltip={{
-                label: t('player.lyrics'),
-                openDelay: 0,
-            }}
-            variant="subtle"
-        />
-    );
-};
 
 const FavoriteButton = () => {
     const currentSong = usePlayerSong();

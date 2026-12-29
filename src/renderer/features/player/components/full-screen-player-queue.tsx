@@ -48,9 +48,9 @@ const VisualizerContent = () => {
 const isDesktopPanelOpen = (activeTab: string, webAudio: boolean) =>
     activeTab === 'queue' ||
     activeTab === 'related' ||
+    activeTab === 'split' ||
     activeTab === 'lyrics' ||
-    (activeTab === 'visualizer' && webAudio) ||
-    (activeTab === 'split' && webAudio);
+    (activeTab === 'visualizer' && webAudio);
 
 const moduleContentVariants: Variants = {
     animate: {
@@ -89,7 +89,8 @@ const Controls = () => {
     const { webAudio } = usePlaybackSettings();
 
     const toggleTab = (tab: string) => {
-        setStore({ activeTab: activeTab === tab ? '' : tab });
+        const isSameTab = activeTab === tab || (tab === 'split' && activeTab === 'lyrics');
+        setStore({ activeTab: isSameTab ? '' : tab });
     };
 
     const headerItems = useMemo(() => {
@@ -106,12 +107,6 @@ const Controls = () => {
                 label: t('page.fullscreenPlayer.related'),
                 onClick: () => toggleTab('related'),
             },
-            {
-                active: activeTab === 'lyrics',
-                icon: 'microphone',
-                label: t('page.fullscreenPlayer.lyrics'),
-                onClick: () => toggleTab('lyrics'),
-            },
         ];
 
         if (webAudio) {
@@ -121,13 +116,14 @@ const Controls = () => {
                 label: t('page.fullscreenPlayer.visualizer'),
                 onClick: () => toggleTab('visualizer'),
             });
-            items.push({
-                active: activeTab === 'split',
-                icon: 'layoutPanelBottom',
-                label: t('page.fullscreenPlayer.split'),
-                onClick: () => toggleTab('split'),
-            });
         }
+
+        items.push({
+            active: activeTab === 'split' || activeTab === 'lyrics',
+            icon: 'layoutPanelBottom',
+            label: t('page.fullscreenPlayer.split'),
+            onClick: () => toggleTab('split'),
+        });
 
         return items;
         // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -208,7 +204,7 @@ export const FullScreenPlayerQueue = () => {
             })}
         >
             <AnimatePresence initial={false} mode="wait">
-                {activeTab === 'split' && webAudio ? (
+                {activeTab === 'split' || activeTab === 'lyrics' ? (
                     <motion.div
                         animate="animate"
                         className={styles.splitContent}
@@ -219,24 +215,28 @@ export const FullScreenPlayerQueue = () => {
                         variants={moduleContentVariants}
                     >
                         <div className={styles.splitLyrics}>
-                            <ResizeHandle
-                                isResizing={isSplitResizing}
-                                onMouseDown={(event) => {
-                                    event.preventDefault();
-                                    initialMouseYRef.current = event.clientY;
-                                    initialVisualizerHeightRef.current = splitVisualizerHeight;
-                                    setIsSplitResizing(true);
-                                }}
-                                placement="bottom"
-                            />
+                            {webAudio && (
+                                <ResizeHandle
+                                    isResizing={isSplitResizing}
+                                    onMouseDown={(event) => {
+                                        event.preventDefault();
+                                        initialMouseYRef.current = event.clientY;
+                                        initialVisualizerHeightRef.current = splitVisualizerHeight;
+                                        setIsSplitResizing(true);
+                                    }}
+                                    placement="bottom"
+                                />
+                            )}
                             <Lyrics fadeOutNoLyricsMessage={false} />
                         </div>
-                        <div
-                            className={styles.splitVisualizer}
-                            style={{ flexBasis: `${splitVisualizerHeight}%` }}
-                        >
-                            <VisualizerContent />
-                        </div>
+                        {webAudio && (
+                            <div
+                                className={styles.splitVisualizer}
+                                style={{ flexBasis: `${splitVisualizerHeight}%` }}
+                            >
+                                <VisualizerContent />
+                            </div>
+                        )}
                     </motion.div>
                 ) : activeTab === 'queue' ? (
                     <motion.div
@@ -263,17 +263,6 @@ export const FullScreenPlayerQueue = () => {
                         variants={moduleContentVariants}
                     >
                         <FullScreenSimilarSongs />
-                    </motion.div>
-                ) : activeTab === 'lyrics' ? (
-                    <motion.div
-                        animate="animate"
-                        className={styles.moduleContent}
-                        exit="exit"
-                        initial="initial"
-                        key="lyrics"
-                        variants={moduleContentVariants}
-                    >
-                        <Lyrics fadeOutNoLyricsMessage={false} />
                     </motion.div>
                 ) : activeTab === 'visualizer' && webAudio ? (
                     <motion.div
