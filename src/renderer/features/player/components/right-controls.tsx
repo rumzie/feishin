@@ -337,7 +337,7 @@ export const AutoDJButton = ({ className, variant = 'button' }: AutoDJButtonProp
                         uppercase
                         variant="transparent"
                     >
-                        {t('setting.autoDJ')}
+                        {isAutoDJLoading ? <Spinner size="sm" /> : t('setting.autoDJ')}
                     </Button>
                 )}
             </Popover.Target>
