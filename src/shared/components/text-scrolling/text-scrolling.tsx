@@ -68,9 +68,16 @@ export const BaseTextScrolling = ({ children, gap, pause, speed, ...rest }: Text
 
         window.addEventListener('resize', checkOverflow);
 
+        const observer =
+            typeof ResizeObserver !== 'undefined' && containerRef.current
+                ? new ResizeObserver(() => checkOverflow())
+                : null;
+        observer?.observe(containerRef.current as Element);
+
         return () => {
             fontsDone = true;
             window.removeEventListener('resize', checkOverflow);
+            observer?.disconnect();
         };
     }, [children]);
 
