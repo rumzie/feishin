@@ -310,14 +310,8 @@ const PlayerContainer = memo(
 PlayerContainer.displayName = 'PlayerContainer';
 
 export const FullScreenPlayer = () => {
-    const {
-        activeTab,
-        dynamicBackground,
-        dynamicImageBlur,
-        dynamicIsImage,
-        mobileLyricsSideBySide,
-        opacity,
-    } = useFullScreenPlayerStore();
+    const { activeTab, dynamicBackground, dynamicImageBlur, dynamicIsImage, opacity } =
+        useFullScreenPlayerStore();
     const { setStore } = useFullScreenPlayerStoreActions();
     const hasActiveModule =
         activeTab === 'queue' ||
@@ -343,9 +337,6 @@ export const FullScreenPlayer = () => {
         isOpenedRef.current = true;
     }, [location, setStore]);
 
-    const isSplitView = activeTab === 'split' || activeTab === 'lyrics';
-    const isSplitSideBySide = isSplitView && mobileLyricsSideBySide;
-
     return (
         <PlayerContainer
             dynamicBackground={effectiveDynamicBackground}
@@ -369,19 +360,13 @@ export const FullScreenPlayer = () => {
                 dynamicBackground={effectiveDynamicBackground}
                 dynamicImageBlur={dynamicImageBlur}
             />
-            <div
-                className={clsx(styles.responsiveContainer, {
-                    'full-screen-player-container-split': isSplitSideBySide,
-                    [styles.responsiveContainerSplit]: isSplitSideBySide,
-                })}
-            >
+            <div className={styles.responsiveContainer}>
                 <div
                     className={clsx(styles.imageColumn, {
                         [styles.imageColumnFull]: !hasActiveModule,
-                        [styles.imageColumnSplit]: isSplitSideBySide,
                     })}
                 >
-                    <FullScreenPlayerImage sideBySide={isSplitSideBySide} />
+                    <FullScreenPlayerImage />
                 </div>
                 <FullScreenPlayerQueue />
             </div>

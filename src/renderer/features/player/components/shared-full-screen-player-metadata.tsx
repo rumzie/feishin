@@ -24,12 +24,10 @@ import { Text } from '/@/shared/components/text/text';
 import { useMediaQuery } from '/@/shared/hooks/use-media-query';
 
 type SharedFullscreenPlayerMetadataProps = {
-    className?: string;
     imageContainerWidth?: null | number;
 };
 
 export const SharedFullscreenPlayerMetadata = ({
-    className,
     imageContainerWidth,
 }: SharedFullscreenPlayerMetadataProps) => {
     const currentSong = usePlayerSong();
@@ -115,13 +113,7 @@ export const SharedFullscreenPlayerMetadata = ({
         <>
             {showMetadata && (
                 <Stack
-                    className={[
-                        'shared-full-screen-player-metadata',
-                        styles.metadataContainer,
-                        className,
-                    ]
-                        .filter(Boolean)
-                        .join(' ')}
+                    className={styles.metadataContainer}
                     gap="md"
                     maw={metadataMaxWidth}
                     style={{

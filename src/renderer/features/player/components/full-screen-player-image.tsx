@@ -111,11 +111,7 @@ const ImageWithPlaceholder = ({
     );
 };
 
-interface FullScreenPlayerImageProps {
-    sideBySide?: boolean;
-}
-
-export const FullScreenPlayerImage = ({ sideBySide }: FullScreenPlayerImageProps) => {
+export const FullScreenPlayerImage = () => {
     const { t } = useTranslation();
     const mainImageRef = useRef<HTMLImageElement | null>(null);
     const [imageContainerWidth, setImageContainerWidth] = useState<null | number>(null);
@@ -126,8 +122,7 @@ export const FullScreenPlayerImage = ({ sideBySide }: FullScreenPlayerImageProps
     const currentSong = usePlayerSong();
     const { nextSong } = usePlayerData();
     const { blurExplicitImages, playerItems } = useGeneralSettings();
-    const { activeTab, coverArtSize, titleDisplayType, titleLineCount } = useFullScreenPlayerStore();
-    const isSplitView = (activeTab === 'split' || activeTab === 'lyrics') && sideBySide;
+    const { coverArtSize, titleDisplayType, titleLineCount } = useFullScreenPlayerStore();
 
     const currentImageUrl = useItemImageUrl({
         id: currentSong?.imageId || undefined,
@@ -296,9 +291,7 @@ export const FullScreenPlayerImage = ({ sideBySide }: FullScreenPlayerImageProps
     return (
         <Flex
             align="center"
-            className={clsx(styles.playerContainer, 'full-screen-player-image-container', {
-                [styles.playerContainerSplit]: isSplitView,
-            })}
+            className={clsx(styles.playerContainer, 'full-screen-player-image-container')}
             direction="column"
             h="100%"
             justify="center"
@@ -306,13 +299,11 @@ export const FullScreenPlayerImage = ({ sideBySide }: FullScreenPlayerImageProps
             w="100%"
         >
             <div
-                className={clsx(styles.imageContainer, {
-                    [styles.imageContainerSplit]: isSplitView,
-                })}
+                className={styles.imageContainer}
                 ref={mainImageRef}
                 style={{
-                    marginBottom: showMetadata && !isSplitView ? '2rem' : undefined,
-                    maxHeight: isSplitView ? undefined : `${coverArtSize}%`,
+                    marginBottom: showMetadata ? '2rem' : undefined,
+                    maxHeight: `${coverArtSize}%`,
                 }}
             >
                 <AnimatePresence initial={false} mode="sync">
