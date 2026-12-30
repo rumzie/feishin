@@ -25,6 +25,7 @@ import { Badge } from '/@/shared/components/badge/badge';
 import { Center } from '/@/shared/components/center/center';
 import { Flex } from '/@/shared/components/flex/flex';
 import { Icon } from '/@/shared/components/icon/icon';
+import { useMediaQuery } from '/@/shared/hooks/use-media-query';
 import { useSetState } from '/@/shared/hooks/use-set-state';
 import { ExplicitStatus, LibraryItem } from '/@/shared/types/domain-types';
 
@@ -122,7 +123,10 @@ export const FullScreenPlayerImage = () => {
     const currentSong = usePlayerSong();
     const { nextSong } = usePlayerData();
     const { blurExplicitImages, playerItems } = useGeneralSettings();
-    const { coverArtSize, titleDisplayType, titleLineCount } = useFullScreenPlayerStore();
+    const { coverArtSize, mobileLyricsSideBySide, titleDisplayType, titleLineCount } =
+        useFullScreenPlayerStore();
+    const isPortrait = useMediaQuery('(orientation: portrait)');
+    const isSideBySide = isPortrait && mobileLyricsSideBySide;
 
     const currentImageUrl = useItemImageUrl({
         id: currentSong?.imageId || undefined,
@@ -291,8 +295,10 @@ export const FullScreenPlayerImage = () => {
     return (
         <Flex
             align="center"
-            className={clsx(styles.playerContainer, 'full-screen-player-image-container')}
-            direction="column"
+            className={clsx(styles.playerContainer, 'full-screen-player-image-container', {
+                [styles.sideBySide]: isSideBySide,
+            })}
+            direction={isSideBySide ? 'row' : 'column'}
             h="100%"
             justify="center"
             p="1rem"
@@ -302,7 +308,7 @@ export const FullScreenPlayerImage = () => {
                 className={styles.imageContainer}
                 ref={mainImageRef}
                 style={{
-                    marginBottom: showMetadata ? '2rem' : undefined,
+                    marginBottom: showMetadata && !isSideBySide ? '2rem' : undefined,
                     maxHeight: `${coverArtSize}%`,
                 }}
             >

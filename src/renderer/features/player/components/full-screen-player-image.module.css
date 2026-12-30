@@ -52,3 +52,13 @@
         }
     }
 }
+
+.side-by-side {
+    gap: 1.5rem;
+
+    .image-container {
+        flex: none;
+        width: clamp(120px, 24vh, 200px);
+        height: clamp(120px, 24vh, 200px);
+    }
+}
