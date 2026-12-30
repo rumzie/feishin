@@ -103,6 +103,7 @@ const ImageWithPlaceholder = ({
             }
             role={onClick ? 'button' : undefined}
             style={{
+                height: nativeAspectRatio || useImageAspectRatio ? 'auto' : '100%',
                 objectFit: nativeAspectRatio || useImageAspectRatio ? 'contain' : 'cover',
                 width: nativeAspectRatio || useImageAspectRatio ? 'auto' : '100%',
             }}
