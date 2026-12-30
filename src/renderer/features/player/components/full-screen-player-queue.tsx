@@ -19,6 +19,7 @@ import {
 import { ActionIcon } from '/@/shared/components/action-icon/action-icon';
 import { Group } from '/@/shared/components/group/group';
 import { AppIcon } from '/@/shared/components/icon/icon';
+import { useMediaQuery } from '/@/shared/hooks/use-media-query';
 import { ItemListKey } from '/@/shared/types/types';
 
 const AudioMotionAnalyzerVisualizer = lazy(() =>
@@ -161,11 +162,75 @@ export const FullScreenPlayerQueue = () => {
     const { table } = useListSettings(ItemListKey.FULL_SCREEN) || {};
     const queueRef = useRef<ItemListHandle | null>(null);
     const [queueSearch, setQueueSearch] = useState<string | undefined>(undefined);
+    const isPortrait = useMediaQuery('(orientation: portrait)');
     const queueContainerClassName = clsx(styles.queueContainer, {
         [styles.queueContainerFadeTopBottom]: !table?.enableHeader,
     });
     const isPanelOpen = isDesktopPanelOpen(activeTab, webAudio);
     const isCollapsed = !isPanelOpen;
+
+    const queuePane = (
+        <Pane minSize={isPortrait ? '25%' : '20%'}>
+            <div className={styles.splitQueue}>
+                <PlayQueueListControls
+                    handleSearch={setQueueSearch}
+                    searchTerm={queueSearch}
+                    tableRef={queueRef}
+                    type={ItemListKey.FULL_SCREEN}
+                />
+                <PlayQueue
+                    enableScrollShadow={false}
+                    listKey={ItemListKey.FULL_SCREEN}
+                    ref={queueRef}
+                    searchTerm={queueSearch}
+                />
+            </div>
+        </Pane>
+    );
+
+    const lyricsPane = (
+        <Pane
+            defaultSize={isPortrait ? undefined : '32%'}
+            maxSize={isPortrait ? undefined : '50%'}
+            minSize={210}
+        >
+            <div className={styles.splitLyrics}>
+                <Lyrics fadeOutNoLyricsMessage={false} />
+            </div>
+        </Pane>
+    );
+
+    const visualizerPane = webAudio ? (
+        <Pane defaultSize="18%" maxSize="25%" minSize="8%">
+            <div className={styles.splitVisualizer}>
+                <VisualizerContent />
+            </div>
+        </Pane>
+    ) : null;
+
+    const columnsPane = (
+        <SplitPane direction="horizontal" dividerClassName={styles.splitResizeHandleVertical}>
+            {queuePane}
+            {lyricsPane}
+        </SplitPane>
+    );
+
+    const splitPane = isPortrait ? (
+        visualizerPane ? (
+            <SplitPane direction="vertical" dividerClassName={styles.splitResizeHandle}>
+                <Pane minSize="40%">{columnsPane}</Pane>
+                {visualizerPane}
+            </SplitPane>
+        ) : (
+            columnsPane
+        )
+    ) : (
+        <SplitPane direction="vertical" dividerClassName={styles.splitResizeHandle}>
+            {queuePane}
+            {lyricsPane}
+            {visualizerPane}
+        </SplitPane>
+    );
 
     return (
         <div
@@ -183,36 +248,7 @@ export const FullScreenPlayerQueue = () => {
                         key="split"
                         variants={moduleContentVariants}
                     >
-                        <SplitPane direction="vertical" dividerClassName={styles.splitResizeHandle}>
-                            <Pane minSize="20%">
-                                <div className={styles.splitQueue}>
-                                    <PlayQueueListControls
-                                        handleSearch={setQueueSearch}
-                                        searchTerm={queueSearch}
-                                        tableRef={queueRef}
-                                        type={ItemListKey.FULL_SCREEN}
-                                    />
-                                    <PlayQueue
-                                        enableScrollShadow={false}
-                                        listKey={ItemListKey.FULL_SCREEN}
-                                        ref={queueRef}
-                                        searchTerm={queueSearch}
-                                    />
-                                </div>
-                            </Pane>
-                            <Pane defaultSize="32%" maxSize="50%" minSize={210}>
-                                <div className={styles.splitLyrics}>
-                                    <Lyrics fadeOutNoLyricsMessage={false} />
-                                </div>
-                            </Pane>
-                            {webAudio ? (
-                                <Pane defaultSize="18%" maxSize="25%" minSize="8%">
-                                    <div className={styles.splitVisualizer}>
-                                        <VisualizerContent />
-                                    </div>
-                                </Pane>
-                            ) : null}
-                        </SplitPane>
+                        {splitPane}
                     </motion.div>
                 ) : activeTab === 'queue' ? (
                     <motion.div

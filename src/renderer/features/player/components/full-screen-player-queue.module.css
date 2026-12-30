@@ -68,10 +68,21 @@
     position: relative;
 }
 
-.split-resize-handle {
+.split-resize-handle,
+.split-resize-handle-vertical {
     position: relative;
     z-index: 10;
     flex-shrink: 0;
+
+    &::before {
+        position: absolute;
+        content: '';
+        background: var(--theme-colors-border);
+        transition: opacity 0.2s ease;
+    }
+}
+
+.split-resize-handle {
     width: 100%;
     height: 0;
     padding: 4px 0;
@@ -79,15 +90,27 @@
     cursor: row-resize;
 
     &::before {
-        position: absolute;
         top: 50%;
         left: 0;
         width: 100%;
         height: 1px;
-        content: '';
-        background: var(--theme-colors-border);
         transform: translateY(-50%);
-        transition: opacity 0.2s ease;
+    }
+}
+
+.split-resize-handle-vertical {
+    width: 0;
+    height: 100%;
+    padding: 0 4px;
+    margin: 0 -4px;
+    cursor: col-resize;
+
+    &::before {
+        top: 0;
+        left: 50%;
+        width: 1px;
+        height: 100%;
+        transform: translateX(-50%);
     }
 }
 
