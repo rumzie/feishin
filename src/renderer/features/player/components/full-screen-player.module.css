@@ -36,7 +36,7 @@
 /* Side-by-side art + details need less height, so the bottom panel gets the rest. */
 .responsive-container-side-by-side {
     @media screen and (orientation: portrait) {
-        --image-column-height: 32%;
+        --image-column-height: 36%;
     }
 }
 

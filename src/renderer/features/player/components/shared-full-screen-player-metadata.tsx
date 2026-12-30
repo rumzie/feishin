@@ -34,7 +34,8 @@ export const SharedFullscreenPlayerMetadata = ({
     const isRadioActive = useIsRadioActive();
     const { metadata: radioMetadata, stationName } = useRadioPlayer();
 
-    const { playerItemAlignment, titleDisplayType, titleLineCount } = useFullScreenPlayerStore();
+    const { mobileLyricsSideBySide, playerItemAlignment, titleDisplayType, titleLineCount } =
+        useFullScreenPlayerStore();
     const { playerItems } = useGeneralSettings();
 
     const isMobileView = useMediaQuery('(orientation: portrait)');
@@ -101,13 +102,12 @@ export const SharedFullscreenPlayerMetadata = ({
             : playerItemAlignment === 'right'
               ? 'right'
               : 'left';
-    const metadataMaxWidth = isMobileView
-        ? '90%'
-        : imageContainerWidth
-          ? imageContainerWidth < 300
-              ? '80%'
-              : `${imageContainerWidth}px`
-          : '80%';
+    let metadataMaxWidth = isMobileView ? '90%' : '80%';
+    if (imageContainerWidth) {
+        metadataMaxWidth = imageContainerWidth < 300 ? '80%' : `${imageContainerWidth}px`;
+    } else if (isMobileView && mobileLyricsSideBySide) {
+        metadataMaxWidth = '100%';
+    }
 
     return (
         <>

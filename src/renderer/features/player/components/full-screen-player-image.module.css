@@ -58,8 +58,7 @@
 
     .image-container {
         flex: none;
-        width: clamp(120px, 24vh, 200px);
-        height: clamp(120px, 24vh, 200px);
+        width: auto;
     }
 
     > div + div {

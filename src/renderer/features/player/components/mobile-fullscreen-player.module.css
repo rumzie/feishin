@@ -64,13 +64,13 @@
 .player-state-split {
     display: grid;
     grid-template-areas:
-        'header header'
-        'art metadata'
-        'lyrics lyrics'
-        'progress progress'
-        'controls controls';
+        'header header header header'
+        '. art metadata .'
+        'lyrics lyrics lyrics lyrics'
+        'progress progress progress progress'
+        'controls controls controls controls';
     grid-template-rows: auto auto minmax(0, 1fr) auto auto;
-    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) auto auto minmax(0, 1fr);
 }
 
 .player-state-split .header {
@@ -85,15 +85,17 @@
     align-self: center;
     width: clamp(88px, 18vh, 150px);
     height: clamp(88px, 18vh, 150px);
-    padding: 0.5rem 0 0.5rem 1rem;
+    padding: 0.5rem 0 0.5rem 0.5rem;
 }
 
 .player-state-split .metadata-container {
     grid-area: metadata;
     align-items: flex-start;
     align-self: center;
+    width: auto;
     min-width: 0;
-    padding: 0.5rem 1rem 0.5rem 0.75rem;
+    max-width: calc(100vw - clamp(88px, 18vh, 150px) - 1.5rem);
+    padding: 0.5rem;
 }
 
 .player-state-split .split-lyrics,
