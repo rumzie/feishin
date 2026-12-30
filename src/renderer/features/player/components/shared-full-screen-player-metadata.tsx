@@ -125,7 +125,7 @@ export const SharedFullscreenPlayerMetadata = ({
                         (titleDisplayType === 'scroll' ? (
                             <TextScrolling
                                 fw={900}
-                                gap={100}
+                                gap={32}
                                 lh="1.2"
                                 pause={5}
                                 size="4xl"
@@ -188,7 +188,7 @@ export const SharedFullscreenPlayerMetadata = ({
                     {showAlbum &&
                         (isRadioActive ? (
                             titleDisplayType === 'scroll' ? (
-                                <TextScrolling gap={100} pause={5} size="xl" speed={50}>
+                                <TextScrolling gap={32} pause={5} size="xl" speed={50}>
                                     {stationName || 'Radio'}
                                 </TextScrolling>
                             ) : (
@@ -199,7 +199,7 @@ export const SharedFullscreenPlayerMetadata = ({
                         ) : titleDisplayType === 'scroll' ? (
                             <TextScrolling
                                 component={Link}
-                                gap={100}
+                                gap={32}
                                 isLink
                                 pause={5}
                                 size="xl"
