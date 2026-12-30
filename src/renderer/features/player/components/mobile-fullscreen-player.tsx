@@ -46,7 +46,6 @@ import {
     useShowRatings,
 } from '/@/renderer/store';
 import { ActionIcon } from '/@/shared/components/action-icon/action-icon';
-import { Stack } from '/@/shared/components/stack/stack';
 import { LibraryItem, ServerType } from '/@/shared/types/domain-types';
 import { ItemListKey } from '/@/shared/types/types';
 
@@ -448,7 +447,6 @@ export const MobileFullscreenPlayer = () => {
     const showFavorites = useShowFavorites();
     const setRating = useSetRating();
 
-    const [isPageHovered, setIsPageHovered] = useState(false);
     const queueRef = useRef<ItemListHandle | null>(null);
     const [queueSearch, setQueueSearch] = useState<string | undefined>(undefined);
 
@@ -466,10 +464,6 @@ export const MobileFullscreenPlayer = () => {
 
         locationKeyRef.current = location.key;
     }, [location, setFullScreenPlayerStore]);
-
-    const handleToggleFullScreenPlayer = useCallback(() => {
-        setFullScreenPlayerStore({ expanded: false });
-    }, [setFullScreenPlayerStore]);
 
     useEffect(() => {
         setStore({ activeTab: 'lyrics' });
@@ -523,9 +517,9 @@ export const MobileFullscreenPlayer = () => {
         [currentSong, setRating],
     );
 
-    const isPlayerState = !mobileQueueOpen;
     const isQueueState = mobileQueueOpen;
     const isLyricsState = activeTab === 'lyrics';
+    const showSplitPanel = isLyricsState || isQueueState;
     const isSongDefined = Boolean(currentSong?.id);
     const showRating =
         showRatingsSetting &&
@@ -539,18 +533,11 @@ export const MobileFullscreenPlayer = () => {
             dynamicIsImage={dynamicIsImage}
             opacity={opacity}
         >
-            <motion.div
-                animate={{
-                    opacity: isPlayerState ? 1 : 0,
-                    zIndex: isPlayerState ? 2 : 1,
-                }}
+            <div
                 className={clsx(styles.playerState, {
-                    [styles.playerStateSplit]: isLyricsState && mobileLyricsSideBySide,
-                    [styles.playerStateSplitStacked]: isLyricsState && !mobileLyricsSideBySide,
+                    [styles.playerStateSplit]: showSplitPanel && mobileLyricsSideBySide,
+                    [styles.playerStateSplitStacked]: showSplitPanel && !mobileLyricsSideBySide,
                 })}
-                onMouseEnter={() => setIsPageHovered(true)}
-                onMouseLeave={() => setIsPageHovered(false)}
-                transition={{ duration: 0.3, ease: 'easeInOut' }}
             >
                 <MobileFullscreenPlayerHeader />
                 <MobileFullscreenPlayerAlbumArt />
@@ -560,39 +547,14 @@ export const MobileFullscreenPlayer = () => {
                     onUpdateRating={handleUpdateRating}
                     radioStationName={isRadioActive ? (stationName ?? undefined) : undefined}
                     radioTitle={isRadioActive ? (radioMetadata?.title ?? undefined) : undefined}
-                    showFavorite={showFavorites && !isLyricsState}
+                    showFavorite={showFavorites && !showSplitPanel}
                     showRating={showRating}
                 />
-                {isLyricsState && (
-                    <div className={styles.splitLyrics}>
-                        <Lyrics fadeOutNoLyricsMessage={false} />
-                    </div>
-                )}
-                <MobileFullscreenPlayerProgress currentSong={currentSong} />
-                <MobileFullscreenPlayerControls currentSong={currentSong} />
-            </motion.div>
-
-            <AnimatePresence>
-                {isQueueState && (
-                    <motion.div
-                        animate={{ opacity: 1 }}
-                        className={styles.queueState}
-                        exit={{ opacity: 0 }}
-                        initial={{ opacity: 0 }}
-                        style={{ zIndex: 2 }}
-                        transition={{ duration: 0.3, ease: 'easeInOut' }}
-                    >
+                {isQueueState ? (
+                    <div className={styles.splitQueue}>
                         <PlayQueueListControls
                             handleSearch={setQueueSearch}
                             isMobile
-                            leadingActions={
-                                <ActionIcon
-                                    icon="arrowDownS"
-                                    onClick={handleToggleFullScreenPlayer}
-                                    size="sm"
-                                    variant={isPageHovered ? 'default' : 'subtle'}
-                                />
-                            }
                             searchTerm={queueSearch}
                             tableRef={queueRef}
                             trailingActions={
@@ -601,24 +563,28 @@ export const MobileFullscreenPlayer = () => {
                                     iconProps={{ size: 'xl' }}
                                     onClick={handleToggleQueue}
                                     size="sm"
-                                    variant={isPageHovered ? 'default' : 'subtle'}
+                                    variant="subtle"
                                 />
                             }
                             type={ItemListKey.FULL_SCREEN}
                         />
-                        <Stack flex={1} gap={0} mih={0} w="100%">
-                            <PlayQueue
-                                listKey={ItemListKey.FULL_SCREEN}
-                                ref={queueRef}
-                                searchTerm={queueSearch}
-                            />
-                        </Stack>
-                    </motion.div>
-                )}
-            </AnimatePresence>
+                        <PlayQueue
+                            listKey={ItemListKey.FULL_SCREEN}
+                            ref={queueRef}
+                            searchTerm={queueSearch}
+                        />
+                    </div>
+                ) : isLyricsState ? (
+                    <div className={styles.splitLyrics}>
+                        <Lyrics fadeOutNoLyricsMessage={false} />
+                    </div>
+                ) : null}
+                <MobileFullscreenPlayerProgress currentSong={currentSong} />
+                <MobileFullscreenPlayerControls currentSong={currentSong} />
+            </div>
 
             <MobileFullscreenPlayerBottomControls
-                isLyricsActive={isLyricsState}
+                isLyricsActive={isLyricsState && !isQueueState}
                 isQueueActive={isQueueState}
                 onToggleContextMenu={handleToggleContextMenu}
                 onToggleLyrics={handleToggleLyrics}

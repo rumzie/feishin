@@ -47,8 +47,7 @@
     pointer-events: none;
 }
 
-.player-state,
-.queue-state {
+.player-state {
     position: relative;
     z-index: 1;
     display: flex;
@@ -57,16 +56,11 @@
     width: 100%;
     min-height: 0;
     overflow: hidden;
-    pointer-events: none;
+    pointer-events: auto;
     background: transparent;
 }
 
-.player-state[style*='z-index: 2'],
-.queue-state[style*='z-index: 2'] {
-    pointer-events: auto;
-}
-
-/* Split view: player stays on screen while the lyrics panel shares the height. */
+/* Split view: player stays on screen while the lyrics/queue panel shares the height. */
 .player-state-split {
     display: grid;
     grid-template-areas:
@@ -102,7 +96,8 @@
     padding: 0.5rem 1rem 0.5rem 0.75rem;
 }
 
-.player-state-split .split-lyrics {
+.player-state-split .split-lyrics,
+.player-state-split .split-queue {
     grid-area: lyrics;
 }
 
@@ -114,7 +109,7 @@
     grid-area: controls;
 }
 
-/* Stacked split view: artwork and details sit above the lyrics. */
+/* Stacked split view: artwork and details sit above the lyrics/queue. */
 .player-state-split-stacked .header {
     padding-top: 0.5rem;
     padding-bottom: 0.5rem;
@@ -131,10 +126,20 @@
     padding-bottom: 0.5rem;
 }
 
-.split-lyrics {
+.split-lyrics,
+.split-queue {
     flex: 1 1 auto;
     min-height: 0;
+}
+
+.split-lyrics {
     padding: 0 1rem 1rem;
+}
+
+.split-queue {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
 }
 
 @media (height <= 620px) {
