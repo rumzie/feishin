@@ -320,7 +320,8 @@ export const FullScreenPlayer = () => {
         opacity,
     } = useFullScreenPlayerStore();
     const { setStore } = useFullScreenPlayerStoreActions();
-    const isPortraitSideBySide = useMediaQuery('(orientation: portrait)') && mobileLyricsSideBySide;
+    const isPortraitSideBySide =
+        useMediaQuery('(orientation: portrait)') && mobileLyricsSideBySide && activeTab === 'split';
     const hasActiveModule =
         activeTab === 'queue' ||
         activeTab === 'related' ||

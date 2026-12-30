@@ -123,10 +123,10 @@ export const FullScreenPlayerImage = () => {
     const currentSong = usePlayerSong();
     const { nextSong } = usePlayerData();
     const { blurExplicitImages, playerItems } = useGeneralSettings();
-    const { coverArtSize, mobileLyricsSideBySide, titleDisplayType, titleLineCount } =
+    const { activeTab, coverArtSize, mobileLyricsSideBySide, titleDisplayType, titleLineCount } =
         useFullScreenPlayerStore();
     const isPortrait = useMediaQuery('(orientation: portrait)');
-    const isSideBySide = isPortrait && mobileLyricsSideBySide;
+    const isSideBySide = isPortrait && mobileLyricsSideBySide && activeTab === 'split';
 
     const currentImageUrl = useItemImageUrl({
         id: currentSong?.imageId || undefined,
