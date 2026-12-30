@@ -32,6 +32,7 @@ import {
     usePlayerSong,
 } from '/@/renderer/store';
 import { Group } from '/@/shared/components/group/group';
+import { useMediaQuery } from '/@/shared/hooks/use-media-query';
 import { LibraryItem } from '/@/shared/types/domain-types';
 
 const mainBackground = 'var(--theme-colors-background)';
@@ -310,9 +311,16 @@ const PlayerContainer = memo(
 PlayerContainer.displayName = 'PlayerContainer';
 
 export const FullScreenPlayer = () => {
-    const { activeTab, dynamicBackground, dynamicImageBlur, dynamicIsImage, opacity } =
-        useFullScreenPlayerStore();
+    const {
+        activeTab,
+        dynamicBackground,
+        dynamicImageBlur,
+        dynamicIsImage,
+        mobileLyricsSideBySide,
+        opacity,
+    } = useFullScreenPlayerStore();
     const { setStore } = useFullScreenPlayerStoreActions();
+    const isPortraitSideBySide = useMediaQuery('(orientation: portrait)') && mobileLyricsSideBySide;
     const hasActiveModule =
         activeTab === 'queue' ||
         activeTab === 'related' ||
@@ -360,7 +368,11 @@ export const FullScreenPlayer = () => {
                 dynamicBackground={effectiveDynamicBackground}
                 dynamicImageBlur={dynamicImageBlur}
             />
-            <div className={styles.responsiveContainer}>
+            <div
+                className={clsx(styles.responsiveContainer, {
+                    [styles.responsiveContainerSideBySide]: isPortraitSideBySide,
+                })}
+            >
                 <div
                     className={clsx(styles.imageColumn, {
                         [styles.imageColumnFull]: !hasActiveModule,
