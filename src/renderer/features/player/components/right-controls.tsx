@@ -102,7 +102,7 @@ export const RightControls = () => {
                 <DlnaCastButton />
                 <SleepTimerButton />
                 <PlayerConfig />
-                <LyricsButton />
+                <SplitViewButton />
                 {showFavorites && <FavoriteButton />}
                 <QueueButton />
                 {playbackType === PlayerType.DLNA ? <DlnaVolumeButton /> : <VolumeButton />}
@@ -431,7 +431,7 @@ const QueueButton = () => {
     );
 };
 
-const LyricsButton = () => {
+const SplitViewButton = () => {
     const setFullScreenPlayerStore = useSetFullScreenPlayerStore();
     const activeTab = useFullScreenPlayerStore((state) => state.activeTab);
     const { setStore } = useFullScreenPlayerStoreActions();
@@ -439,24 +439,24 @@ const LyricsButton = () => {
 
     return (
         <ActionIcon
-            icon="microphone"
+            icon="layoutPanelBottom"
             iconProps={{
-                color: activeTab === 'lyrics' && isFullScreenPlayerExpanded ? 'primary' : undefined,
+                color: activeTab === 'split' && isFullScreenPlayerExpanded ? 'primary' : undefined,
                 size: 'lg',
             }}
             onClick={(e) => {
                 e.stopPropagation();
                 if (!isFullScreenPlayerExpanded) {
-                    setStore({ activeTab: 'lyrics' });
+                    setStore({ activeTab: 'split' });
                     setFullScreenPlayerStore({ expanded: true });
                 } else {
-                    setStore({ activeTab: activeTab === 'lyrics' ? '' : 'lyrics' });
+                    setStore({ activeTab: activeTab === 'split' ? '' : 'split' });
                 }
             }}
             role="button"
             size="sm"
             tooltip={{
-                label: t('player.lyrics'),
+                label: t('page.fullscreenPlayer.split'),
                 openDelay: 0,
             }}
             variant="subtle"

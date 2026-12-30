@@ -50,9 +50,8 @@ const VisualizerContent = () => {
 const isDesktopPanelOpen = (activeTab: string, webAudio: boolean) =>
     activeTab === 'queue' ||
     activeTab === 'related' ||
-    activeTab === 'lyrics' ||
-    (activeTab === 'visualizer' && webAudio) ||
-    (activeTab === 'split' && webAudio);
+    activeTab === 'split' ||
+    (activeTab === 'visualizer' && webAudio);
 
 const moduleContentVariants: Variants = {
     animate: {
@@ -109,10 +108,10 @@ const Controls = () => {
                 onClick: () => toggleTab('related'),
             },
             {
-                active: activeTab === 'lyrics',
-                icon: 'microphone',
-                label: t('page.fullscreenPlayer.lyrics'),
-                onClick: () => toggleTab('lyrics'),
+                active: activeTab === 'split',
+                icon: 'layoutPanelBottom',
+                label: t('page.fullscreenPlayer.split'),
+                onClick: () => toggleTab('split'),
             },
         ];
 
@@ -122,12 +121,6 @@ const Controls = () => {
                 icon: 'audioLines',
                 label: t('page.fullscreenPlayer.visualizer'),
                 onClick: () => toggleTab('visualizer'),
-            });
-            items.push({
-                active: activeTab === 'split',
-                icon: 'layoutPanelBottom',
-                label: t('page.fullscreenPlayer.split'),
-                onClick: () => toggleTab('split'),
             });
         }
 
@@ -181,7 +174,7 @@ export const FullScreenPlayerQueue = () => {
             })}
         >
             <AnimatePresence initial={false} mode="wait">
-                {activeTab === 'split' && webAudio ? (
+                {activeTab === 'split' ? (
                     <motion.div
                         animate="animate"
                         className={styles.splitContent}
@@ -212,11 +205,13 @@ export const FullScreenPlayerQueue = () => {
                                     <Lyrics fadeOutNoLyricsMessage={false} />
                                 </div>
                             </Pane>
-                            <Pane defaultSize="18%" maxSize="25%" minSize="8%">
-                                <div className={styles.splitVisualizer}>
-                                    <VisualizerContent />
-                                </div>
-                            </Pane>
+                            {webAudio ? (
+                                <Pane defaultSize="18%" maxSize="25%" minSize="8%">
+                                    <div className={styles.splitVisualizer}>
+                                        <VisualizerContent />
+                                    </div>
+                                </Pane>
+                            ) : null}
                         </SplitPane>
                     </motion.div>
                 ) : activeTab === 'queue' ? (
@@ -244,17 +239,6 @@ export const FullScreenPlayerQueue = () => {
                         variants={moduleContentVariants}
                     >
                         <FullScreenSimilarSongs />
-                    </motion.div>
-                ) : activeTab === 'lyrics' ? (
-                    <motion.div
-                        animate="animate"
-                        className={styles.moduleContent}
-                        exit="exit"
-                        initial="initial"
-                        key="lyrics"
-                        variants={moduleContentVariants}
-                    >
-                        <Lyrics fadeOutNoLyricsMessage={false} />
                     </motion.div>
                 ) : activeTab === 'visualizer' && webAudio ? (
                     <motion.div

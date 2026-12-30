@@ -21,7 +21,7 @@ const defaultActiveTab =
         : 'split';
 
 interface FullScreenPlayerState {
-    activeTab: 'lyrics' | 'queue' | 'related' | string;
+    activeTab: string;
     coverArtSize: number;
     dynamicBackground?: boolean;
     dynamicImageBlur: number;
@@ -67,7 +67,12 @@ export const useFullScreenPlayerStore = createWithEqualityFn<FullScreenPlayerSli
         ),
         {
             merge: (persistedState, currentState) => {
-                return merge(currentState, persistedState);
+                const merged = merge(currentState, persistedState);
+                if (merged.activeTab === 'lyrics') {
+                    merged.activeTab = 'split';
+                }
+
+                return merged;
             },
             migrate: (persistedState, version) => {
                 if (version <= 2) {
@@ -93,12 +98,7 @@ export const useFullScreenPlayerStore = createWithEqualityFn<FullScreenPlayerSli
             // `mobileQueueOpen` and `visualizerReturnToPlayer` are transient navigation
             // intent; they aren't meaningful across app restarts, so they're excluded
             // from persistence.
-            partialize: (state) =>
-                omit(state, [
-                    'mobileQueueOpen',
-                    'splitVisualizerHeight',
-                    'visualizerReturnToPlayer',
-                ]),
+            partialize: (state) => omit(state, ['mobileQueueOpen', 'visualizerReturnToPlayer']),
             version: 5,
         },
     ),

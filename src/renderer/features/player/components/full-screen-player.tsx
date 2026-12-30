@@ -324,7 +324,6 @@ export const FullScreenPlayer = () => {
     const hasActiveModule =
         activeTab === 'queue' ||
         activeTab === 'related' ||
-        activeTab === 'lyrics' ||
         activeTab === 'visualizer' ||
         activeTab === 'split';
 
