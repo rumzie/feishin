@@ -31,7 +31,6 @@ interface FullScreenPlayerState {
     mobileQueueOpen: boolean;
     opacity: number;
     playerItemAlignment: FullScreenPlayerItemAlignment;
-    splitVisualizerHeight: number;
     titleDisplayType: FullScreenPlayerTitleDisplayType;
     titleLineCount: number;
     useImageAspectRatio: boolean;
@@ -58,7 +57,6 @@ export const useFullScreenPlayerStore = createWithEqualityFn<FullScreenPlayerSli
                 mobileQueueOpen: false,
                 opacity: 25,
                 playerItemAlignment: 'center',
-                splitVisualizerHeight: 35,
                 titleDisplayType: 'scroll',
                 titleLineCount: 1,
                 useImageAspectRatio: true,
@@ -95,7 +93,12 @@ export const useFullScreenPlayerStore = createWithEqualityFn<FullScreenPlayerSli
             // `mobileQueueOpen` and `visualizerReturnToPlayer` are transient navigation
             // intent; they aren't meaningful across app restarts, so they're excluded
             // from persistence.
-            partialize: (state) => omit(state, ['mobileQueueOpen', 'visualizerReturnToPlayer']),
+            partialize: (state) =>
+                omit(state, [
+                    'mobileQueueOpen',
+                    'splitVisualizerHeight',
+                    'visualizerReturnToPlayer',
+                ]),
             version: 5,
         },
     ),

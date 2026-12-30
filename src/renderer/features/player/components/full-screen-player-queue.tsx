@@ -1,14 +1,16 @@
 import clsx from 'clsx';
 import { AnimatePresence, motion, Variants } from 'motion/react';
-import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Pane, SplitPane } from 'react-split-pane';
 
 import styles from './full-screen-player-queue.module.css';
 
+import { ItemListHandle } from '/@/renderer/components/item-list/types';
 import { Lyrics } from '/@/renderer/features/lyrics/lyrics';
 import { PlayQueue } from '/@/renderer/features/now-playing/components/play-queue';
+import { PlayQueueListControls } from '/@/renderer/features/now-playing/components/play-queue-list-controls';
 import { FullScreenSimilarSongs } from '/@/renderer/features/player/components/full-screen-similar-songs';
-import { ResizeHandle } from '/@/renderer/features/shared/components/resize-handle';
 import { useListSettings, usePlaybackSettings, useSettingsStore } from '/@/renderer/store';
 import {
     useFullScreenPlayerStore,
@@ -161,45 +163,16 @@ const Controls = () => {
 export const FullScreenPlayerControls = Controls;
 
 export const FullScreenPlayerQueue = () => {
-    const { activeTab, splitVisualizerHeight } = useFullScreenPlayerStore();
-    const { setStore } = useFullScreenPlayerStoreActions();
+    const { activeTab } = useFullScreenPlayerStore();
     const { webAudio } = usePlaybackSettings();
     const { table } = useListSettings(ItemListKey.FULL_SCREEN) || {};
-    const [isSplitResizing, setIsSplitResizing] = useState(false);
-    const splitRef = useRef<HTMLDivElement | null>(null);
-    const initialMouseYRef = useRef(0);
-    const initialVisualizerHeightRef = useRef(splitVisualizerHeight);
+    const queueRef = useRef<ItemListHandle | null>(null);
+    const [queueSearch, setQueueSearch] = useState<string | undefined>(undefined);
     const queueContainerClassName = clsx(styles.queueContainer, {
         [styles.queueContainerFadeTopBottom]: !table?.enableHeader,
     });
     const isPanelOpen = isDesktopPanelOpen(activeTab, webAudio);
     const isCollapsed = !isPanelOpen;
-
-    const resizeSplit = useCallback(
-        (event: MouseEvent) => {
-            const containerHeight = splitRef.current?.clientHeight;
-            if (!containerHeight) return;
-
-            const delta = ((event.clientY - initialMouseYRef.current) / containerHeight) * 100;
-            const nextHeight = initialVisualizerHeightRef.current - delta;
-            setStore({ splitVisualizerHeight: Math.min(70, Math.max(15, nextHeight)) });
-        },
-        [setStore],
-    );
-
-    const stopSplitResize = useCallback(() => setIsSplitResizing(false), []);
-
-    useEffect(() => {
-        if (!isSplitResizing) return;
-
-        window.addEventListener('mousemove', resizeSplit);
-        window.addEventListener('mouseup', stopSplitResize);
-
-        return () => {
-            window.removeEventListener('mousemove', resizeSplit);
-            window.removeEventListener('mouseup', stopSplitResize);
-        };
-    }, [isSplitResizing, resizeSplit, stopSplitResize]);
 
     return (
         <div
@@ -215,28 +188,36 @@ export const FullScreenPlayerQueue = () => {
                         exit="exit"
                         initial="initial"
                         key="split"
-                        ref={splitRef}
                         variants={moduleContentVariants}
                     >
-                        <div className={styles.splitLyrics}>
-                            <ResizeHandle
-                                isResizing={isSplitResizing}
-                                onMouseDown={(event) => {
-                                    event.preventDefault();
-                                    initialMouseYRef.current = event.clientY;
-                                    initialVisualizerHeightRef.current = splitVisualizerHeight;
-                                    setIsSplitResizing(true);
-                                }}
-                                placement="bottom"
-                            />
-                            <Lyrics fadeOutNoLyricsMessage={false} />
-                        </div>
-                        <div
-                            className={styles.splitVisualizer}
-                            style={{ flexBasis: `${splitVisualizerHeight}%` }}
-                        >
-                            <VisualizerContent />
-                        </div>
+                        <SplitPane direction="vertical" dividerClassName={styles.splitResizeHandle}>
+                            <Pane minSize="20%">
+                                <div className={styles.splitQueue}>
+                                    <PlayQueueListControls
+                                        handleSearch={setQueueSearch}
+                                        searchTerm={queueSearch}
+                                        tableRef={queueRef}
+                                        type={ItemListKey.FULL_SCREEN}
+                                    />
+                                    <PlayQueue
+                                        enableScrollShadow={false}
+                                        listKey={ItemListKey.FULL_SCREEN}
+                                        ref={queueRef}
+                                        searchTerm={queueSearch}
+                                    />
+                                </div>
+                            </Pane>
+                            <Pane defaultSize="32%" maxSize="50%" minSize={210}>
+                                <div className={styles.splitLyrics}>
+                                    <Lyrics fadeOutNoLyricsMessage={false} />
+                                </div>
+                            </Pane>
+                            <Pane defaultSize="18%" maxSize="25%" minSize="8%">
+                                <div className={styles.splitVisualizer}>
+                                    <VisualizerContent />
+                                </div>
+                            </Pane>
+                        </SplitPane>
                     </motion.div>
                 ) : activeTab === 'queue' ? (
                     <motion.div
