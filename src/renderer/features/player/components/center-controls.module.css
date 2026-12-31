@@ -1,6 +1,6 @@
 .buttons-container {
     display: flex;
-    gap: 0.5rem;
+    gap: clamp(0.125rem, 0.8vw, 0.5rem);
     align-items: center;
 }
 
