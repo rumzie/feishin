@@ -37,10 +37,6 @@
 }
 
 .main {
-    flex: 0 0 auto;
-    min-width: var(--ai-size, 2.25rem);
-    aspect-ratio: 1 / 1;
-    padding-inline: 0 !important;
     background: var(--theme-colors-foreground) !important;
     border-radius: 50%;
 
@@ -64,11 +60,3 @@
         display: flex;
     }
 }
-
-.main,
-.secondary,
-.tertiary {
-    min-width: 0;
-    padding-inline: 0;
-}
-

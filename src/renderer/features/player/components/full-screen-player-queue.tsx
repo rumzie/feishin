@@ -209,7 +209,7 @@ export const FullScreenPlayerQueue = () => {
     ) : null;
 
     const columnsPane = (
-        <SplitPane direction="horizontal" dividerClassName={styles.splitResizeHandleVertical}>
+        <SplitPane direction="horizontal" dividerClassName={styles.splitResizeHandleVertical} resizable={false}>
             {queuePane}
             {lyricsPane}
         </SplitPane>
@@ -217,7 +217,7 @@ export const FullScreenPlayerQueue = () => {
 
     const splitPane = isPortrait ? (
         visualizerPane ? (
-            <SplitPane direction="vertical" dividerClassName={styles.splitResizeHandle}>
+            <SplitPane direction="vertical" dividerClassName={styles.splitResizeHandle} resizable={false}>
                 <Pane minSize="40%">{columnsPane}</Pane>
                 {visualizerPane}
             </SplitPane>
@@ -225,7 +225,7 @@ export const FullScreenPlayerQueue = () => {
             columnsPane
         )
     ) : (
-        <SplitPane direction="vertical" dividerClassName={styles.splitResizeHandle}>
+        <SplitPane direction="vertical" dividerClassName={styles.splitResizeHandle} resizable={false}>
             {queuePane}
             {lyricsPane}
             {visualizerPane}
