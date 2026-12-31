@@ -18,6 +18,7 @@ const SIDEBAR_ITEMS: Array<[string, string]> = [
     [SidebarItem.GENRES, 'page.sidebar.genres'],
     [SidebarItem.HOME, 'page.sidebar.home'],
     [SidebarItem.NOW_PLAYING, 'page.sidebar.nowPlaying'],
+    [SidebarItem.PLAY_RANDOM, 'player.playRandom'],
     [SidebarItem.PLAYLISTS, 'page.sidebar.playlists'],
     [SidebarItem.COLLECTIONS, 'page.sidebar.collections'],
     [SidebarItem.RADIO, 'page.sidebar.radio'],

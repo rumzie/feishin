@@ -1028,6 +1028,7 @@ export enum SidebarItem {
     GENRES = 'Genres',
     HOME = 'Home',
     NOW_PLAYING = 'Now Playing',
+    PLAY_RANDOM = 'Play Random',
     PLAYLISTS = 'Playlists',
     RADIO = 'Radio',
     SEARCH = 'Search',
@@ -1174,6 +1175,12 @@ export const sidebarItems: SidebarItemType[] = [
         id: 'Now Playing',
         label: i18n.t('page.sidebar.nowPlaying'),
         route: AppRoute.NOW_PLAYING,
+    },
+    {
+        disabled: true,
+        id: 'Play Random',
+        label: i18n.t('player.playRandom'),
+        route: '/action/play-random',
     },
     {
         disabled: true,

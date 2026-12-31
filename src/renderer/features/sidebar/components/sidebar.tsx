@@ -7,6 +7,7 @@ import styles from './sidebar.module.css';
 
 import { useItemImageUrl } from '/@/renderer/components/item-image/item-image';
 import { ContextMenuController } from '/@/renderer/features/context-menu/context-menu-controller';
+import { openShuffleAllModal } from '/@/renderer/features/player/components/shuffle-all-modal';
 import {
     useIsRadioActive,
     useRadioPlayer,
@@ -79,6 +80,7 @@ export const Sidebar = () => {
             Genres: t('page.sidebar.genres'),
             Home: t('page.sidebar.home'),
             'Now Playing': t('page.sidebar.nowPlaying'),
+            'Play Random': t('player.playRandom'),
             Playlists: t('page.sidebar.playlists'),
             Radio: t('page.sidebar.radio'),
             Search: t('page.sidebar.search'),
@@ -147,8 +149,14 @@ export const Sidebar = () => {
                         </Accordion.Control>
                         <Accordion.Panel>
                             {libraryItemsWithRoute.map((item) => {
+                                const isPlayRandom = item.route === '/action/play-random';
+
                                 return (
-                                    <SidebarItem key={`sidebar-${item.route}`} to={item.route}>
+                                    <SidebarItem
+                                        key={`sidebar-${item.id}`}
+                                        onClick={isPlayRandom ? () => void openShuffleAllModal() : undefined}
+                                        to={isPlayRandom ? undefined : item.route}
+                                    >
                                         <Group gap="md">
                                             <SidebarIcon route={item.route} />
                                             {item.label}

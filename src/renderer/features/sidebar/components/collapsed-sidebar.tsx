@@ -6,6 +6,8 @@ import { Link, NavLink, useNavigate } from 'react-router';
 
 import styles from './collapsed-sidebar.module.css';
 
+import { openShuffleAllModal } from '/@/renderer/features/player/components/shuffle-all-modal';
+
 import { useScanStatus } from '/@/renderer/features/shared/hooks/use-scan-status';
 import { CollapsedSidebarButton } from '/@/renderer/features/sidebar/components/collapsed-sidebar-button';
 import { CollapsedSidebarItem } from '/@/renderer/features/sidebar/components/collapsed-sidebar-item';
@@ -52,6 +54,7 @@ export const CollapsedSidebar = () => {
             Genres: t('page.sidebar.genres'),
             Home: t('page.sidebar.home'),
             'Now Playing': t('page.sidebar.nowPlaying'),
+            'Play Random': t('player.playRandom'),
             Playlists: t('page.sidebar.playlists'),
             Radio: t('page.sidebar.radio'),
             Search: t('page.sidebar.search'),
@@ -119,9 +122,11 @@ export const CollapsedSidebar = () => {
                         <AppMenu />
                     </DropdownMenu.Dropdown>
                 </DropdownMenu>
-                {sidebarItemsWithRoute.map((item) =>
-                    item.id === 'Collections' ? (
-                        collections && collections.length > 0 ? (
+                {sidebarItemsWithRoute.map((item) => {
+                    if (item.id === 'Collections') {
+                        if (!collections || collections.length === 0) return null;
+
+                        return (
                             <DropdownMenu key={item.id} offset={0} position="right-end">
                                 <DropdownMenu.Target>
                                     <CollapsedSidebarItem
@@ -164,8 +169,24 @@ export const CollapsedSidebar = () => {
                                     </ScrollArea>
                                 </DropdownMenu.Dropdown>
                             </DropdownMenu>
-                        ) : null
-                    ) : (
+                        );
+                    }
+
+                    if (item.route === '/action/play-random') {
+                        return (
+                            <CollapsedSidebarItem
+                                activeIcon={<SidebarIcon active route={item.route} size="25" />}
+                                component={Flex}
+                                icon={<SidebarIcon route={item.route} size="25" />}
+                                key={item.id}
+                                label={item.label}
+                                onClick={() => void openShuffleAllModal()}
+                                style={{ cursor: 'pointer' }}
+                            />
+                        );
+                    }
+
+                    return (
                         <CollapsedSidebarItem
                             activeIcon={<SidebarIcon active route={item.route} size="25" />}
                             component={NavLink}
@@ -175,8 +196,8 @@ export const CollapsedSidebar = () => {
                             route={item.route}
                             to={item.route}
                         />
-                    ),
-                )}
+                    );
+                })}
                 {sidebarPlaylistList && <CollapsedSidebarPlaylistList />}
             </ScrollArea>
         </motion.div>

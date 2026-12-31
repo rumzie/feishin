@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 
 import styles from './mobile-sidebar.module.css';
 
+import { openShuffleAllModal } from '/@/renderer/features/player/components/shuffle-all-modal';
 import { ActionBar } from '/@/renderer/features/sidebar/components/action-bar';
 import { SidebarIcon } from '/@/renderer/features/sidebar/components/sidebar-icon';
 import { SidebarItem } from '/@/renderer/features/sidebar/components/sidebar-item';
@@ -53,6 +54,7 @@ export const MobileSidebar = ({ onNavigate }: MobileSidebarProps) => {
             Genres: t('page.sidebar.genres'),
             Home: t('page.sidebar.home'),
             'Now Playing': t('page.sidebar.nowPlaying'),
+            'Play Random': t('player.playRandom'),
             Playlists: t('page.sidebar.playlists'),
             Search: t('page.sidebar.search'),
             Settings: t('page.sidebar.settings'),
@@ -102,20 +104,30 @@ export const MobileSidebar = ({ onNavigate }: MobileSidebarProps) => {
                             </Text>
                         </Accordion.Control>
                         <Accordion.Panel>
-                            {sidebarItemsWithRoute.map((item) => (
-                                <SidebarItem
-                                    key={`sidebar-${item.route}`}
-                                    onClick={() => {
-                                        if (item.id !== 'Search') onNavigate();
-                                    }}
-                                    to={item.route}
-                                >
-                                    <Group gap="sm">
-                                        <SidebarIcon route={item.route} />
-                                        {item.label}
-                                    </Group>
-                                </SidebarItem>
-                            ))}
+                            {sidebarItemsWithRoute.map((item) => {
+                                const isPlayRandom = item.route === '/action/play-random';
+
+                                return (
+                                    <SidebarItem
+                                        key={`sidebar-${item.id}`}
+                                        onClick={() => {
+                                            if (isPlayRandom) {
+                                                onNavigate();
+                                                void openShuffleAllModal();
+                                                return;
+                                            }
+
+                                            if (item.id !== 'Search') onNavigate();
+                                        }}
+                                        to={isPlayRandom ? undefined : item.route}
+                                    >
+                                        <Group gap="sm">
+                                            <SidebarIcon route={item.route} />
+                                            {item.label}
+                                        </Group>
+                                    </SidebarItem>
+                                );
+                            })}
                         </Accordion.Panel>
                     </Accordion.Item>
                     {sidebarPlaylistList && (
