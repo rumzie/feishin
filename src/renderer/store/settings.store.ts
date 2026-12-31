@@ -1250,7 +1250,7 @@ export const sidebarItems: SidebarItemType[] = [
         route: '/action/play-random',
     },
     {
-        disabled: true,
+        disabled: false,
         id: 'Settings',
         label: i18n.t('page.sidebar.settings'),
         route: AppRoute.SETTINGS,
