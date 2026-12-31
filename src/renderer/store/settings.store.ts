@@ -1374,7 +1374,7 @@ const initialState: SettingsState = {
         blurExplicitImages: false,
         buttonSize: 15,
         collections: [],
-        combineArtistReleaseTypes: false,
+        combineArtistReleaseTypes: true,
         combinedLyricsAndVisualizer: false,
         confirmQueueChanges: true,
         disabledContextMenu: {},
