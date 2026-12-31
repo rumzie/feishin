@@ -93,12 +93,20 @@ export const RightControls = () => {
     const showFavorites = useShowFavorites();
     const playbackType = usePlaybackType();
     return (
-        <Flex align="flex-end" direction="column" h="100%" px="1rem" py="0.5rem">
-            <Group h="calc(100% / 3)">
-                {showRatings && <RatingButton />}
-                <AutoDJButton />
-            </Group>
-            <Group align="center" gap="xs" wrap="nowrap">
+        <Flex
+            align="flex-end"
+            direction="column"
+            h="100%"
+            justify="center"
+            px="1rem"
+            style={{ gap: '0.5rem' }}
+        >
+            <Group
+                align="center"
+                h="35px"
+                style={{ gap: 'clamp(0.125rem, 0.8vw, var(--theme-spacing-xs))' }}
+                wrap="nowrap"
+            >
                 <DlnaCastButton />
                 <SleepTimerButton />
                 <PlayerConfig />
@@ -107,7 +115,14 @@ export const RightControls = () => {
                 <QueueButton />
                 {playbackType === PlayerType.DLNA ? <DlnaVolumeButton /> : <VolumeButton />}
             </Group>
-            <Group h="calc(100% / 3)" />
+            <Group
+                h="20px"
+                justify="flex-end"
+                style={{ gap: 'clamp(0.125rem, 0.8vw, var(--theme-spacing-xs))' }}
+            >
+                {showRatings && <RatingButton />}
+                <AutoDJButton />
+            </Group>
         </Flex>
     );
 };
