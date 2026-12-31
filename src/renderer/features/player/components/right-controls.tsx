@@ -7,6 +7,7 @@ import { DlnaCastButton } from '/@/renderer/features/player/components/dlna-cast
 import { DlnaVolumeButton } from '/@/renderer/features/player/components/dlna/volume-button';
 import { PlayerConfig } from '/@/renderer/features/player/components/player-config';
 import { CustomPlayerbarSlider } from '/@/renderer/features/player/components/playerbar-slider';
+import rightStyles from './right-controls.module.css';
 import { SleepTimerButton } from '/@/renderer/features/player/components/sleep-timer-button';
 import { usePlayer } from '/@/renderer/features/player/context/player-context';
 import { useIsPlayerFetching } from '/@/renderer/features/player/context/player-context';
@@ -103,8 +104,8 @@ export const RightControls = () => {
         >
             <Group
                 align="center"
+                className={rightStyles["controls-row"]}
                 h="35px"
-                style={{ gap: 'clamp(0.125rem, 0.8vw, var(--theme-spacing-xs))' }}
                 wrap="nowrap"
             >
                 <DlnaCastButton />
@@ -115,11 +116,7 @@ export const RightControls = () => {
                 <QueueButton />
                 {playbackType === PlayerType.DLNA ? <DlnaVolumeButton /> : <VolumeButton />}
             </Group>
-            <Group
-                h="20px"
-                justify="flex-end"
-                style={{ gap: 'clamp(0.125rem, 0.8vw, var(--theme-spacing-xs))' }}
-            >
+            <Group className={rightStyles["secondary-row"]} h="20px" justify="flex-end">
                 {showRatings && <RatingButton />}
                 <AutoDJButton />
             </Group>
