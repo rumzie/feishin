@@ -1178,12 +1178,6 @@ export const sidebarItems: SidebarItemType[] = [
     },
     {
         disabled: true,
-        id: 'Play Random',
-        label: i18n.t('player.playRandom'),
-        route: '/action/play-random',
-    },
-    {
-        disabled: true,
         id: 'Search',
         label: i18n.t('page.sidebar.search'),
         route: generatePath(AppRoute.SEARCH, { itemType: LibraryItem.SONG }),
@@ -1248,6 +1242,12 @@ export const sidebarItems: SidebarItemType[] = [
         id: 'Radio',
         label: i18n.t('page.sidebar.radio'),
         route: AppRoute.RADIO,
+    },
+    {
+        disabled: false,
+        id: 'Play Random',
+        label: i18n.t('player.playRandom'),
+        route: '/action/play-random',
     },
     {
         disabled: true,
